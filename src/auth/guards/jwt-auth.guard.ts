@@ -1,14 +1,16 @@
-import { 
-  Injectable, 
-  ExecutionContext, 
-  UnauthorizedException 
+import {
+  Injectable,
+  ExecutionContext,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Observable } from 'rxjs';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
-  canActivate(context: ExecutionContext): boolean | Promise<boolean> | Observable<boolean> {
+  canActivate(
+    context: ExecutionContext,
+  ): boolean | Promise<boolean> | Observable<boolean> {
     // Add custom authentication logic here
     return super.canActivate(context);
   }
@@ -18,7 +20,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     if (err || !user) {
       let errorMessage = 'Unauthorized';
       let errorCode = 'UNAUTHORIZED';
-      
+
       if (info) {
         // Handle specific JWT errors
         switch (info.name) {
@@ -43,14 +45,14 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
         errorMessage = err.message || 'Authentication failed';
         errorCode = err.code || 'AUTH_ERROR';
       }
-      
+
       throw new UnauthorizedException({
         message: errorMessage,
         code: errorCode,
         timestamp: new Date().toISOString(),
       });
     }
-    
+
     return user;
   }
 }

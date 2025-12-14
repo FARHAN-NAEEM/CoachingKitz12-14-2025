@@ -12,7 +12,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private usersService: UsersService,
   ) {
     const jwtSecret = configService.get<string>('JWT_SECRET');
-    
+
     if (!jwtSecret) {
       throw new Error('JWT_SECRET is not defined in environment variables');
     }
@@ -27,10 +27,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   async validate(payload: TokenPayload) {
     try {
       console.log('JWT Strategy - Payload received:', payload);
-      
+
       // Fetch user from database to ensure they still exist
       const user = await this.usersService.findOne(payload.sub);
-      
+
       if (!user) {
         console.log('JWT Strategy - User not found for ID:', payload.sub);
         throw new UnauthorizedException({
@@ -42,7 +42,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       console.log('JWT Strategy - User found:', {
         _id: user.id,
         email: user.email,
-        role: user.role
+        role: user.role,
       });
 
       // Return user with proper _id field
@@ -57,10 +57,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       if (error instanceof UnauthorizedException) {
         throw error;
       }
-      
+
       // Log unexpected errors for debugging
       console.error('JWT Strategy - Validation error:', error);
-      
+
       throw new UnauthorizedException({
         message: 'Invalid authentication token',
         code: 'INVALID_TOKEN',

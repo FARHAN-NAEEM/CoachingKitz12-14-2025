@@ -328,7 +328,7 @@ export class BatchService {
 
     batch.isActive = !batch.isActive;
     await batch.save();
-    
+
     return batch;
   }
 
@@ -352,9 +352,7 @@ export class BatchService {
     }, 0);
 
     const averageFee =
-      batchesWithFees.length > 0
-        ? totalRevenue / batchesWithFees.length
-        : 0;
+      batchesWithFees.length > 0 ? totalRevenue / batchesWithFees.length : 0;
 
     return {
       totalBatches,
@@ -366,7 +364,10 @@ export class BatchService {
     };
   }
 
-  async getBatchesByDateRange(startDate: Date, endDate: Date): Promise<Batch[]> {
+  async getBatchesByDateRange(
+    startDate: Date,
+    endDate: Date,
+  ): Promise<Batch[]> {
     return await this.batchModel
       .find({
         batchStartingDate: { $gte: startDate },
@@ -425,7 +426,10 @@ export class BatchService {
   }
 
   // Additional method to get batches created by a specific user
-  async getBatchesByCreator(userId: string, query: BatchQueryDto): Promise<{
+  async getBatchesByCreator(
+    userId: string,
+    query: BatchQueryDto,
+  ): Promise<{
     data: Batch[];
     total: number;
     page: number;

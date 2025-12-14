@@ -5,7 +5,6 @@ import { Subject } from '../subject/subject.schema';
 import { Group } from '../group/group.schema';
 import { User } from 'src/users/schemas/user.schema';
 
-
 export type BatchDocument = Batch & Document;
 
 @Schema({
@@ -168,7 +167,7 @@ BatchSchema.pre('save', function (next) {
     next(new Error('Batch starting date must be before closing date'));
     return;
   }
-  
+
   // Calculate session year from starting date if not provided
   if (!this.sessionYear && this.batchStartingDate) {
     const startYear = this.batchStartingDate.getFullYear();
@@ -182,6 +181,6 @@ BatchSchema.pre('save', function (next) {
     next(new Error('Session year is required'));
     return;
   }
-  
+
   next();
 });

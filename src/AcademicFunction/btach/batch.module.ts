@@ -15,7 +15,7 @@ import { User, UserSchema } from 'src/users/schemas/user.schema';
       { name: Class.name, schema: ClassSchema },
       { name: Subject.name, schema: SubjectSchema },
       { name: Group.name, schema: GroupSchema },
-       { name: User.name, schema: UserSchema },
+      { name: User.name, schema: UserSchema },
     ]),
   ],
   controllers: [BatchController],

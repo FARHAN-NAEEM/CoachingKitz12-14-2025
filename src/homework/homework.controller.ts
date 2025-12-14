@@ -36,7 +36,6 @@ import { UserRole } from 'src/shared/interfaces/user.interface';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 
-
 @ApiTags('homework')
 @ApiBearerAuth('JWT-auth')
 @Controller('homework')
@@ -74,13 +73,23 @@ export class HomeworkController {
     @Req() req: any,
   ): Promise<HomeworkResponseDto> {
     const userId = req.user._id;
-    const homework = await this.homeworkService.create(createHomeworkDto, userId);
+    const homework = await this.homeworkService.create(
+      createHomeworkDto,
+      userId,
+    );
     return this.serializeHomework(homework);
   }
 
   @Get()
-  @Roles(UserRole.SUPER_ADMIN, UserRole.USER_ADMIN, UserRole.STAFF, UserRole.STUDENT)
-  @ApiOperation({ summary: 'Get all homework assignments with pagination and filtering' })
+  @Roles(
+    UserRole.SUPER_ADMIN,
+    UserRole.USER_ADMIN,
+    UserRole.STAFF,
+    UserRole.STUDENT,
+  )
+  @ApiOperation({
+    summary: 'Get all homework assignments with pagination and filtering',
+  })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'List of homework assignments',
@@ -94,21 +103,30 @@ export class HomeworkController {
     status: HttpStatus.FORBIDDEN,
     description: 'Insufficient permissions',
   })
-  async findAll(@Query() query: HomeworkQueryDto): Promise<HomeworkListResponseDto> {
+  async findAll(
+    @Query() query: HomeworkQueryDto,
+  ): Promise<HomeworkListResponseDto> {
     const result = await this.homeworkService.findAll(query);
-    const data = result.data.map((homework) => this.serializeHomework(homework));
-    
+    const data = result.data.map((homework) =>
+      this.serializeHomework(homework),
+    );
+
     return {
       data,
       total: result.total,
       page: result.page,
       limit: result.limit,
       totalPages: result.totalPages,
-    } 
+    };
   }
 
   @Get(':id')
-  @Roles(UserRole.SUPER_ADMIN, UserRole.USER_ADMIN, UserRole.STAFF, UserRole.STUDENT)
+  @Roles(
+    UserRole.SUPER_ADMIN,
+    UserRole.USER_ADMIN,
+    UserRole.STAFF,
+    UserRole.STUDENT,
+  )
   @ApiOperation({ summary: 'Get a homework assignment by ID' })
   @ApiParam({
     name: 'id',
@@ -168,7 +186,11 @@ export class HomeworkController {
     @Req() req: any,
   ): Promise<HomeworkResponseDto> {
     const userId = req.user._id;
-    const homework = await this.homeworkService.update(id, updateHomeworkDto, userId);
+    const homework = await this.homeworkService.update(
+      id,
+      updateHomeworkDto,
+      userId,
+    );
     return this.serializeHomework(homework);
   }
 
@@ -263,7 +285,12 @@ export class HomeworkController {
   }
 
   @Get('date-range/:startDate/:endDate')
-  @Roles(UserRole.SUPER_ADMIN, UserRole.USER_ADMIN, UserRole.STAFF, UserRole.STUDENT)
+  @Roles(
+    UserRole.SUPER_ADMIN,
+    UserRole.USER_ADMIN,
+    UserRole.STAFF,
+    UserRole.STUDENT,
+  )
   @ApiOperation({ summary: 'Get homework within a date range' })
   @ApiParam({
     name: 'startDate',
@@ -300,12 +327,15 @@ export class HomeworkController {
 
     const start = new Date(startDate);
     const end = new Date(endDate);
-    
+
     if (start > end) {
       throw new BadRequestException('Start date must be before end date');
     }
 
-    const homeworks = await this.homeworkService.getHomeworkByDateRange(start, end);
+    const homeworks = await this.homeworkService.getHomeworkByDateRange(
+      start,
+      end,
+    );
     return homeworks.map((homework) => this.serializeHomework(homework));
   }
 
@@ -331,12 +361,16 @@ export class HomeworkController {
     };
 
     const classResponse = safeRef(plainHomework.class, '_id', 'classname');
-    const subjectResponse = safeRef(plainHomework.subject, '_id', 'subjectName');
-    
+    const subjectResponse = safeRef(
+      plainHomework.subject,
+      '_id',
+      'subjectName',
+    );
+
     // Handle batches array
     let batchesResponse: any[] = [];
     if (Array.isArray(plainHomework.batches)) {
-      batchesResponse = plainHomework.batches.map(batch => {
+      batchesResponse = plainHomework.batches.map((batch) => {
         if (batch && typeof batch === 'object' && batch._id) {
           return {
             _id: batch._id.toString(),
@@ -350,7 +384,10 @@ export class HomeworkController {
     // Handle createdBy
     let createdByResponse: any = '';
     if (plainHomework.createdBy) {
-      if (typeof plainHomework.createdBy === 'object' && plainHomework.createdBy._id) {
+      if (
+        typeof plainHomework.createdBy === 'object' &&
+        plainHomework.createdBy._id
+      ) {
         const user = plainHomework.createdBy;
         createdByResponse = {
           _id: user._id.toString(),
@@ -365,7 +402,10 @@ export class HomeworkController {
     // Handle updatedBy
     let updatedByResponse: any = undefined;
     if (plainHomework.updatedBy) {
-      if (typeof plainHomework.updatedBy === 'object' && plainHomework.updatedBy._id) {
+      if (
+        typeof plainHomework.updatedBy === 'object' &&
+        plainHomework.updatedBy._id
+      ) {
         const user = plainHomework.updatedBy;
         updatedByResponse = {
           _id: user._id.toString(),

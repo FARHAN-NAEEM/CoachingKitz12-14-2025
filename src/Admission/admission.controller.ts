@@ -1,12 +1,12 @@
-import { 
-  Controller, 
-  Get, 
-  Post, 
-  Put, 
-  Delete, 
-  Body, 
-  Param, 
-  Query, 
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
   UseInterceptors,
   UploadedFile,
   ParseIntPipe,
@@ -19,14 +19,14 @@ import {
   Req,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { 
-  ApiTags, 
-  ApiOperation, 
-  ApiResponse, 
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
   ApiConsumes,
   ApiBearerAuth,
   ApiParam,
-  ApiQuery 
+  ApiQuery,
 } from '@nestjs/swagger';
 import { AdmissionService } from './admission.service';
 import { CreateAdmissionDto } from './dto/create-admission.dto';
@@ -50,8 +50,8 @@ export class AdmissionController {
   @Post()
   @Roles(UserRole.SUPER_ADMIN, UserRole.USER_ADMIN, UserRole.STAFF)
   @ApiOperation({ summary: 'Create new admission (can be incomplete)' })
-  @ApiResponse({ 
-    status: HttpStatus.CREATED, 
+  @ApiResponse({
+    status: HttpStatus.CREATED,
     description: 'Admission created successfully',
     type: AdmissionResponseDto,
   })
@@ -124,8 +124,11 @@ export class AdmissionController {
     }
 
     console.log('Received DTO:', createAdmissionDto);
-    
-    const admission = await this.admissionService.create(createAdmissionDto, user._id);
+
+    const admission = await this.admissionService.create(
+      createAdmissionDto,
+      user._id,
+    );
     return this.mapToResponseDto(admission);
   }
 
@@ -137,8 +140,8 @@ export class AdmissionController {
     description: 'Registration ID',
     example: 'REG001',
   })
-  @ApiResponse({ 
-    status: HttpStatus.OK, 
+  @ApiResponse({
+    status: HttpStatus.OK,
     description: 'Admission updated successfully',
     type: AdmissionResponseDto,
   })
@@ -223,9 +226,9 @@ export class AdmissionController {
     }
 
     const admission = await this.admissionService.update(
-      registrationId, 
+      registrationId,
       updateAdmissionDto,
-      user._id
+      user._id,
     );
     return this.mapToResponseDto(admission);
   }
@@ -238,8 +241,8 @@ export class AdmissionController {
     description: 'Registration ID',
     example: 'REG001',
   })
-  @ApiResponse({ 
-    status: HttpStatus.OK, 
+  @ApiResponse({
+    status: HttpStatus.OK,
     description: 'Admission details',
     type: AdmissionResponseDto,
   })
@@ -282,8 +285,11 @@ export class AdmissionController {
       },
     },
   })
-  async findOne(@Param('registrationId') registrationId: string): Promise<AdmissionResponseDto> {
-    const admission = await this.admissionService.findByRegistrationId(registrationId);
+  async findOne(
+    @Param('registrationId') registrationId: string,
+  ): Promise<AdmissionResponseDto> {
+    const admission =
+      await this.admissionService.findByRegistrationId(registrationId);
     return this.mapToResponseDto(admission);
   }
 
@@ -293,7 +299,14 @@ export class AdmissionController {
   @ApiQuery({
     name: 'status',
     required: false,
-    enum: ['pending', 'completed', 'approved', 'rejected', 'incomplete', 'cancelled'],
+    enum: [
+      'pending',
+      'completed',
+      'approved',
+      'rejected',
+      'incomplete',
+      'cancelled',
+    ],
     description: 'Filter by admission status',
   })
   @ApiQuery({
@@ -346,8 +359,8 @@ export class AdmissionController {
     description: 'Number of items per page',
     example: 10,
   })
-  @ApiResponse({ 
-    status: HttpStatus.OK, 
+  @ApiResponse({
+    status: HttpStatus.OK,
     description: 'List of admissions',
     schema: {
       example: {
@@ -370,9 +383,9 @@ export class AdmissionController {
               _id: '507f1f77bcf86cd799439022',
               email: 'admin@example.com',
               username: 'admin',
-              role: 'user_admin'
-            }
-          }
+              role: 'user_admin',
+            },
+          },
         ],
         total: 1,
         page: 1,
@@ -427,7 +440,7 @@ export class AdmissionController {
     totalPages: number;
   }> {
     const filters: any = {};
-    
+
     if (status) filters.status = status;
     if (isCompleted !== undefined) filters.isCompleted = isCompleted === 'true';
     if (admissionType) filters.admissionType = admissionType;
@@ -436,10 +449,15 @@ export class AdmissionController {
     if (search) filters.search = search;
     if (createdBy) filters.createdBy = createdBy;
 
-    const result = await this.admissionService.findAll(filters, { page, limit });
-    
+    const result = await this.admissionService.findAll(filters, {
+      page,
+      limit,
+    });
+
     return {
-      admissions: result.admissions.map(admission => this.mapToResponseDto(admission)),
+      admissions: result.admissions.map((admission) =>
+        this.mapToResponseDto(admission),
+      ),
       total: result.total,
       page: result.page,
       limit: result.limit,
@@ -456,9 +474,9 @@ export class AdmissionController {
     description: 'Registration ID',
     example: 'REG001',
   })
-  @ApiResponse({ 
-    status: HttpStatus.NO_CONTENT, 
-    description: 'Admission deleted successfully' 
+  @ApiResponse({
+    status: HttpStatus.NO_CONTENT,
+    description: 'Admission deleted successfully',
   })
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
@@ -499,7 +517,9 @@ export class AdmissionController {
       },
     },
   })
-  async delete(@Param('registrationId') registrationId: string): Promise<{ message: string }> {
+  async delete(
+    @Param('registrationId') registrationId: string,
+  ): Promise<{ message: string }> {
     await this.admissionService.delete(registrationId);
     return { message: 'Admission deleted successfully' };
   }
@@ -507,8 +527,8 @@ export class AdmissionController {
   @Get('statistics/summary')
   @Roles(UserRole.SUPER_ADMIN, UserRole.USER_ADMIN, UserRole.STAFF)
   @ApiOperation({ summary: 'Get admission statistics' })
-  @ApiResponse({ 
-    status: HttpStatus.OK, 
+  @ApiResponse({
+    status: HttpStatus.OK,
     description: 'Admission statistics',
     schema: {
       example: {
@@ -567,8 +587,8 @@ export class AdmissionController {
     description: 'Search query (at least 2 characters)',
     example: 'john',
   })
-  @ApiResponse({ 
-    status: HttpStatus.OK, 
+  @ApiResponse({
+    status: HttpStatus.OK,
     description: 'Search results',
     type: [AdmissionResponseDto],
   })
@@ -615,11 +635,18 @@ export class AdmissionController {
     @Query('q') query: string,
   ): Promise<AdmissionResponseDto[]> {
     if (!query || query.length < 2) {
-      throw new BadRequestException('Search query must be at least 2 characters long');
+      throw new BadRequestException(
+        'Search query must be at least 2 characters long',
+      );
     }
 
-    const result = await this.admissionService.findAll({ search: query }, { limit: 20 });
-    return result.admissions.map(admission => this.mapToResponseDto(admission));
+    const result = await this.admissionService.findAll(
+      { search: query },
+      { limit: 20 },
+    );
+    return result.admissions.map((admission) =>
+      this.mapToResponseDto(admission),
+    );
   }
 
   @Get('my-admissions')
@@ -628,7 +655,14 @@ export class AdmissionController {
   @ApiQuery({
     name: 'status',
     required: false,
-    enum: ['pending', 'completed', 'approved', 'rejected', 'incomplete', 'cancelled'],
+    enum: [
+      'pending',
+      'completed',
+      'approved',
+      'rejected',
+      'incomplete',
+      'cancelled',
+    ],
     description: 'Filter by admission status',
   })
   @ApiQuery({
@@ -673,10 +707,16 @@ export class AdmissionController {
     if (status) filters.status = status;
     if (search) filters.search = search;
 
-    const result = await this.admissionService.getMyAdmissions(user._id, filters, { page, limit });
-    
+    const result = await this.admissionService.getMyAdmissions(
+      user._id,
+      filters,
+      { page, limit },
+    );
+
     return {
-      admissions: result.admissions.map(admission => this.mapToResponseDto(admission)),
+      admissions: result.admissions.map((admission) =>
+        this.mapToResponseDto(admission),
+      ),
       total: result.total,
       page: result.page,
       limit: result.limit,
@@ -685,56 +725,60 @@ export class AdmissionController {
   }
 
   // Helper method to map admission to response DTO
-private mapToResponseDto(admission: any): AdmissionResponseDto {
-  return {
-    _id: admission._id.toString(),
-    registrationId: admission.registrationId,
-    name: admission.name,
-    instituteName: admission.instituteName,
-    studentGender: admission.studentGender,
-    religion: admission.religion,
-    guardianMobileNumber: admission.guardianMobileNumber,
-    admissionDate: admission.admissionDate,
-    nameNative: admission.nameNative,
-    studentDateOfBirth: admission.studentDateOfBirth,
-    age: admission.age,
-    presentAddress: admission.presentAddress,
-    permanentAddress: admission.permanentAddress,
-    whatsappMobile: admission.whatsappMobile,
-    studentMobileNumber: admission.studentMobileNumber,
-    fathersName: admission.fathersName,
-    mothersName: admission.mothersName,
-    motherMobileNumber: admission.motherMobileNumber,
-    admissionType: admission.admissionType,
-    courseFee: admission.courseFee,
-    admissionFee: admission.admissionFee,
-    tuitionFee: admission.tuitionFee,
-    referBy: admission.referBy,
-    batches: admission.batches,
-    status: admission.status,
-    isCompleted: admission.isCompleted,
-    totalFee: admission.totalFee,
-    paidAmount: admission.paidAmount,
-    dueAmount: admission.dueAmount,
-    photoUrl: admission.photoUrl,
-    remarks: admission.remarks,
-    completedAt: admission.completedAt,
-    approvedAt: admission.approvedAt,
-    // Return undefined instead of null
-    createdBy: admission.createdBy ? {
-      _id: admission.createdBy._id.toString(),
-      email: admission.createdBy.email,
-      username: admission.createdBy.username,
-      role: admission.createdBy.role,
-    } : undefined,  // <-- Change null to undefined
-    updatedBy: admission.updatedBy ? {
-      _id: admission.updatedBy._id.toString(),
-      email: admission.updatedBy.email,
-      username: admission.updatedBy.username,
-      role: admission.updatedBy.role,
-    } : undefined,  // <-- Change null to undefined
-    createdAt: admission.createdAt,
-    updatedAt: admission.updatedAt,
-  };
-}
+  private mapToResponseDto(admission: any): AdmissionResponseDto {
+    return {
+      _id: admission._id.toString(),
+      registrationId: admission.registrationId,
+      name: admission.name,
+      instituteName: admission.instituteName,
+      studentGender: admission.studentGender,
+      religion: admission.religion,
+      guardianMobileNumber: admission.guardianMobileNumber,
+      admissionDate: admission.admissionDate,
+      nameNative: admission.nameNative,
+      studentDateOfBirth: admission.studentDateOfBirth,
+      age: admission.age,
+      presentAddress: admission.presentAddress,
+      permanentAddress: admission.permanentAddress,
+      whatsappMobile: admission.whatsappMobile,
+      studentMobileNumber: admission.studentMobileNumber,
+      fathersName: admission.fathersName,
+      mothersName: admission.mothersName,
+      motherMobileNumber: admission.motherMobileNumber,
+      admissionType: admission.admissionType,
+      courseFee: admission.courseFee,
+      admissionFee: admission.admissionFee,
+      tuitionFee: admission.tuitionFee,
+      referBy: admission.referBy,
+      batches: admission.batches,
+      status: admission.status,
+      isCompleted: admission.isCompleted,
+      totalFee: admission.totalFee,
+      paidAmount: admission.paidAmount,
+      dueAmount: admission.dueAmount,
+      photoUrl: admission.photoUrl,
+      remarks: admission.remarks,
+      completedAt: admission.completedAt,
+      approvedAt: admission.approvedAt,
+      // Return undefined instead of null
+      createdBy: admission.createdBy
+        ? {
+            _id: admission.createdBy._id.toString(),
+            email: admission.createdBy.email,
+            username: admission.createdBy.username,
+            role: admission.createdBy.role,
+          }
+        : undefined, // <-- Change null to undefined
+      updatedBy: admission.updatedBy
+        ? {
+            _id: admission.updatedBy._id.toString(),
+            email: admission.updatedBy.email,
+            username: admission.updatedBy.username,
+            role: admission.updatedBy.role,
+          }
+        : undefined, // <-- Change null to undefined
+      createdAt: admission.createdAt,
+      updatedAt: admission.updatedAt,
+    };
+  }
 }

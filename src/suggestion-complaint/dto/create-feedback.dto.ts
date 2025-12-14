@@ -1,4 +1,11 @@
-import { IsEnum, IsNotEmpty, IsOptional, IsString, Length, IsBoolean } from 'class-validator';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Length,
+  IsBoolean,
+} from 'class-validator';
 import { FeedbackType } from '../enums/feedback-type.enum';
 
 export class ReplyDto {

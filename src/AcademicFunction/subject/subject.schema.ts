@@ -8,17 +8,17 @@ export class Subject {
   @Prop({ required: true, unique: true, trim: true })
   subjectName: string;
 
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'User', 
-    required: true 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'User',
+    required: true,
   })
   createdBy: Types.ObjectId;
 
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'User', 
-    default: null 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'User',
+    default: null,
   })
   updatedBy: Types.ObjectId | null;
 
@@ -32,4 +32,7 @@ export class Subject {
 export const SubjectSchema = SchemaFactory.createForClass(Subject);
 
 // Create a case-insensitive unique index for subjectName
-SubjectSchema.index({ subjectName: 1 }, { unique: true, collation: { locale: 'en', strength: 2 } });
+SubjectSchema.index(
+  { subjectName: 1 },
+  { unique: true, collation: { locale: 'en', strength: 2 } },
+);

@@ -5,7 +5,9 @@ import { SubjectService } from './subject.service';
 import { SubjectController } from './subject.controller';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: Subject.name, schema: SubjectSchema }])],
+  imports: [
+    MongooseModule.forFeature([{ name: Subject.name, schema: SubjectSchema }]),
+  ],
   controllers: [SubjectController],
   providers: [SubjectService],
   exports: [SubjectService], // exported for reuse in other modules

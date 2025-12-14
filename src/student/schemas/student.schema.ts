@@ -8,7 +8,7 @@ export type StudentDocument = Student & Document;
 export enum Gender {
   MALE = 'male',
   FEMALE = 'female',
-  OTHER = 'other'
+  OTHER = 'other',
 }
 
 export enum Religion {
@@ -16,12 +16,12 @@ export enum Religion {
   HINDUISM = 'hinduism',
   CHRISTIANITY = 'christianity',
   BUDDHISM = 'buddhism',
-  OTHER = 'other'
+  OTHER = 'other',
 }
 
 export enum AdmissionType {
   MONTHLY = 'monthly',
-  COURSE = 'course'
+  COURSE = 'course',
 }
 
 @Schema({
@@ -33,19 +33,19 @@ export class Student {
   @Prop({ required: true, trim: true })
   registrationId: string;
 
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'Class', 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'Class',
     required: true,
-    index: true 
+    index: true,
   })
   class: Types.ObjectId;
 
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'Batch', 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'Batch',
     required: true,
-    index: true 
+    index: true,
   })
   batch: Types.ObjectId;
 
@@ -58,37 +58,37 @@ export class Student {
   @Prop({ required: true, type: Date })
   dateOfBirth: Date;
 
-  @Prop({ 
-    type: String, 
-    enum: Gender, 
-    required: true 
+  @Prop({
+    type: String,
+    enum: Gender,
+    required: true,
   })
   gender: Gender;
 
-  @Prop({ 
-    type: String, 
-    enum: Religion, 
-    default: Religion.ISLAM 
+  @Prop({
+    type: String,
+    enum: Religion,
+    default: Religion.ISLAM,
   })
   religion: Religion;
 
-  @Prop({ 
-    unique: true, 
+  @Prop({
+    unique: true,
     sparse: true,
     validate: {
       validator: (value: string) => !value || /^\d{10,15}$/.test(value),
-      message: 'Mobile number must be 10-15 digits'
-    }
+      message: 'Mobile number must be 10-15 digits',
+    },
   })
   studentMobileNumber?: string;
 
-  @Prop({ 
-    unique: true, 
+  @Prop({
+    unique: true,
     sparse: true,
     validate: {
       validator: (value: string) => !value || /^\d+$/.test(value),
-      message: 'Ward number must contain only digits'
-    }
+      message: 'Ward number must contain only digits',
+    },
   })
   wardNumber?: string;
 
@@ -104,31 +104,31 @@ export class Student {
   @Prop({ required: true })
   fatherName: string;
 
-  @Prop({ 
+  @Prop({
     required: true,
     validate: {
       validator: (value: string) => /^\d{10,15}$/.test(value),
-      message: 'Mobile number must be 10-15 digits'
-    }
+      message: 'Mobile number must be 10-15 digits',
+    },
   })
   fatherMobileNumber: string;
 
   @Prop()
   motherName: string;
 
-  @Prop({ 
+  @Prop({
     validate: {
       validator: (value: string) => !value || /^\d{10,15}$/.test(value),
-      message: 'Mobile number must be 10-15 digits'
-    }
+      message: 'Mobile number must be 10-15 digits',
+    },
   })
   motherMobileNumber?: string;
 
   // Payment Information
-  @Prop({ 
-    type: String, 
-    enum: AdmissionType, 
-    required: true 
+  @Prop({
+    type: String,
+    enum: AdmissionType,
+    required: true,
   })
   admissionType: AdmissionType;
 
@@ -159,11 +159,11 @@ export class Student {
   @Prop()
   referredBy?: string;
 
-  @Prop({ 
-    type: String, 
-    enum: ['active', 'inactive', 'suspended', 'completed'], 
+  @Prop({
+    type: String,
+    enum: ['active', 'inactive', 'suspended', 'completed'],
     default: 'active',
-    index: true 
+    index: true,
   })
   status: string;
 
@@ -173,18 +173,18 @@ export class Student {
   @Prop()
   remarks?: string;
 
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'User', 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'User',
     required: true,
-    index: true 
+    index: true,
   })
   createdBy: Types.ObjectId;
 
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'User', 
-    default: null 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'User',
+    default: null,
   })
   updatedBy?: Types.ObjectId | null;
 
@@ -255,10 +255,16 @@ StudentSchema.pre('validate', function (next) {
   }
 
   // Ensure numeric values exist to avoid NaN
-  student.admissionFee = typeof student.admissionFee === 'number' ? student.admissionFee : 0;
-  student.monthlyTuitionFee = typeof student.monthlyTuitionFee === 'number' ? student.monthlyTuitionFee : 0;
-  student.courseFee = typeof student.courseFee === 'number' ? student.courseFee : 0;
-  student.paidAmount = typeof student.paidAmount === 'number' ? student.paidAmount : 0;
+  student.admissionFee =
+    typeof student.admissionFee === 'number' ? student.admissionFee : 0;
+  student.monthlyTuitionFee =
+    typeof student.monthlyTuitionFee === 'number'
+      ? student.monthlyTuitionFee
+      : 0;
+  student.courseFee =
+    typeof student.courseFee === 'number' ? student.courseFee : 0;
+  student.paidAmount =
+    typeof student.paidAmount === 'number' ? student.paidAmount : 0;
 
   // Calculate total amount based on admission type
   if (student.admissionType === AdmissionType.MONTHLY) {

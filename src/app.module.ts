@@ -10,7 +10,6 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/user.module';
 import { SuggestionComplaintModule } from './suggestion-complaint/suggestion-complaint.module';
 
-
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -25,13 +24,12 @@ import { SuggestionComplaintModule } from './suggestion-complaint/suggestion-com
       inject: [ConfigService],
     }),
 
-     AcademicModule,
-     StudentModule,
-     AdmissionModule,
-     AuthModule,
-     UsersModule,
-     SuggestionComplaintModule
-
+    AcademicModule,
+    StudentModule,
+    AdmissionModule,
+    AuthModule,
+    UsersModule,
+    SuggestionComplaintModule,
   ],
   controllers: [AppController],
   providers: [AppService],

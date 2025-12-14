@@ -1,7 +1,18 @@
-import { 
-  Controller, Get, Post, Body, Patch, Param, Delete, 
-  Query, UsePipes, ValidationPipe, HttpCode, HttpStatus,
-  Req, UseGuards
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  UsePipes,
+  ValidationPipe,
+  HttpCode,
+  HttpStatus,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import { StudentService } from './student.service';
 import { CreateStudentDto } from './dto/create-student.dto';
@@ -26,7 +37,7 @@ export class StudentController {
   @Roles(UserRole.SUPER_ADMIN, UserRole.USER_ADMIN, UserRole.STAFF)
   async create(
     @Body() createStudentDto: CreateStudentDto,
-    @Req() req: Request
+    @Req() req: Request,
   ): Promise<StudentResponseDto> {
     const user = req.user as any;
     if (!user || !user._id) {
@@ -50,7 +61,7 @@ export class StudentController {
   @Get('registration/:registrationId')
   @Roles(UserRole.SUPER_ADMIN, UserRole.USER_ADMIN, UserRole.STAFF)
   async findByRegistrationId(
-    @Param('registrationId') registrationId: string
+    @Param('registrationId') registrationId: string,
   ): Promise<StudentResponseDto> {
     return this.studentService.findByRegistrationId(registrationId);
   }
@@ -60,7 +71,7 @@ export class StudentController {
   async update(
     @Param('id') id: string,
     @Body() updateStudentDto: UpdateStudentDto,
-    @Req() req: Request
+    @Req() req: Request,
   ): Promise<StudentResponseDto> {
     const user = req.user as any;
     const userId = user?._id;
@@ -79,11 +90,16 @@ export class StudentController {
   async updateStatus(
     @Param('id') id: string,
     @Body() body: { status: string; isActive: boolean },
-    @Req() req: Request
+    @Req() req: Request,
   ): Promise<StudentResponseDto> {
     const user = req.user as any;
     const userId = user?._id;
-    return this.studentService.updateStatus(id, body.status, body.isActive, userId);
+    return this.studentService.updateStatus(
+      id,
+      body.status,
+      body.isActive,
+      userId,
+    );
   }
 
   @Post(':id/payment')
@@ -91,7 +107,7 @@ export class StudentController {
   async makePayment(
     @Param('id') id: string,
     @Body() body: { amount: number },
-    @Req() req: Request
+    @Req() req: Request,
   ): Promise<StudentResponseDto> {
     const user = req.user as any;
     const userId = user?._id;
@@ -136,12 +152,11 @@ export class StudentController {
     if (classId) filters.classId = classId;
     if (batchId) filters.batchId = batchId;
 
-    const result = await this.studentService.getMyStudents(
-      user._id, 
-      filters, 
-      { page: page || 1, limit: limit || 10 }
-    );
-    
+    const result = await this.studentService.getMyStudents(user._id, filters, {
+      page: page || 1,
+      limit: limit || 10,
+    });
+
     return {
       students: result.students,
       total: result.total,

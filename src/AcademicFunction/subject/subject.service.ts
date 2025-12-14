@@ -1,8 +1,8 @@
-import { 
-  Injectable, 
-  NotFoundException, 
+import {
+  Injectable,
+  NotFoundException,
   BadRequestException,
-  ConflictException 
+  ConflictException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -24,7 +24,9 @@ export class SubjectService {
 
       // Check for duplicate subject name (case-insensitive)
       const existingSubject = await this.subjectModel
-        .findOne({ subjectName: { $regex: new RegExp(`^${dto.subjectName}$`, 'i') } })
+        .findOne({
+          subjectName: { $regex: new RegExp(`^${dto.subjectName}$`, 'i') },
+        })
         .exec();
 
       if (existingSubject) {
@@ -34,17 +36,20 @@ export class SubjectService {
       const userObjectId = new Types.ObjectId(userId);
       const newSubject = new this.subjectModel({
         ...dto,
-        createdBy: userObjectId
+        createdBy: userObjectId,
       });
-      
+
       const savedSubject = await newSubject.save();
-      
+
       // Populate createdBy field
       await savedSubject.populate('createdBy', 'email username role');
-      
+
       return savedSubject;
     } catch (err) {
-      if (err instanceof ConflictException || err instanceof BadRequestException) {
+      if (
+        err instanceof ConflictException ||
+        err instanceof BadRequestException
+      ) {
         throw err;
       }
       if (err?.code === 11000) {
@@ -54,27 +59,27 @@ export class SubjectService {
     }
   }
 
-  async findAll({ 
-    page = 1, 
-    limit = 20, 
-    search, 
-    isActive 
-  }: { 
-    page?: number; 
-    limit?: number; 
-    search?: string; 
+  async findAll({
+    page = 1,
+    limit = 20,
+    search,
+    isActive,
+  }: {
+    page?: number;
+    limit?: number;
+    search?: string;
     isActive?: boolean;
   } = {}) {
     const filter: any = {};
-    
+
     if (search) {
       filter.subjectName = { $regex: search, $options: 'i' };
     }
-    
+
     if (isActive !== undefined) {
       filter.isActive = isActive === true;
     }
-    
+
     const skip = (page - 1) * limit;
     const docs = await this.subjectModel
       .find(filter)
@@ -85,15 +90,15 @@ export class SubjectService {
       .limit(limit)
       .exec();
     const total = await this.subjectModel.countDocuments(filter).exec();
-    
-    return { 
-      data: docs, 
-      meta: { 
-        total, 
-        page: Number(page), 
+
+    return {
+      data: docs,
+      meta: {
+        total,
+        page: Number(page),
         limit: Number(limit),
-        totalPages: Math.ceil(total / limit)
-      } 
+        totalPages: Math.ceil(total / limit),
+      },
     };
   }
 
@@ -107,7 +112,7 @@ export class SubjectService {
       .populate('createdBy', 'email username role')
       .populate('updatedBy', 'email username role')
       .exec();
-    
+
     if (!result) throw new NotFoundException('Subject not found');
     return result;
   }
@@ -121,9 +126,9 @@ export class SubjectService {
       // Check for duplicate subject name if updating subjectName
       if (dto.subjectName) {
         const existingSubject = await this.subjectModel
-          .findOne({ 
+          .findOne({
             subjectName: { $regex: new RegExp(`^${dto.subjectName}$`, 'i') },
-            _id: { $ne: id }
+            _id: { $ne: id },
           })
           .exec();
 
@@ -145,14 +150,16 @@ export class SubjectService {
         .populate('createdBy', 'email username role')
         .populate('updatedBy', 'email username role')
         .exec();
-        
+
       if (!updated) throw new NotFoundException('Subject not found');
-      
+
       return updated;
     } catch (err) {
-      if (err instanceof NotFoundException || 
-          err instanceof ConflictException || 
-          err instanceof BadRequestException) {
+      if (
+        err instanceof NotFoundException ||
+        err instanceof ConflictException ||
+        err instanceof BadRequestException
+      ) {
         throw err;
       }
       if (err?.code === 11000) {
@@ -171,12 +178,12 @@ export class SubjectService {
       .findByIdAndDelete(id)
       .populate('createdBy', 'email username role')
       .exec();
-    
+
     if (!deleted) throw new NotFoundException('Subject not found');
-    
-    return { 
+
+    return {
       message: 'Subject deleted successfully',
-      deletedSubject: deleted
+      deletedSubject: deleted,
     };
   }
 
@@ -214,10 +221,10 @@ export class SubjectService {
     subject.isActive = !subject.isActive;
     subject.updatedBy = new Types.ObjectId(userId);
     await subject.save();
-    
+
     await subject.populate([
       { path: 'createdBy', select: 'email username role' },
-      { path: 'updatedBy', select: 'email username role' }
+      { path: 'updatedBy', select: 'email username role' },
     ]);
 
     return {
@@ -241,7 +248,7 @@ export class SubjectService {
       .populate('createdBy', 'email username role')
       .populate('updatedBy', 'email username role')
       .exec();
-    
+
     if (!subject) {
       throw new NotFoundException('Subject not found');
     }
@@ -267,29 +274,29 @@ export class SubjectService {
       throw new BadRequestException('Invalid user ID');
     }
 
-    const { 
-      search, 
-      isActive, 
-      page = 1, 
-      limit = 10, 
-      sortBy = 'createdAt', 
-      sortOrder = 'desc' 
+    const {
+      search,
+      isActive,
+      page = 1,
+      limit = 10,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
     } = query || {};
-    
+
     const filter: any = { createdBy: new Types.ObjectId(userId) };
-    
+
     if (search) {
       filter.subjectName = { $regex: search, $options: 'i' };
     }
-    
+
     if (isActive !== undefined) {
       filter.isActive = isActive === 'true' || isActive === true;
     }
-    
+
     const currentPage = Math.max(1, Number(page));
     const pageSize = Math.max(1, Math.min(100, Number(limit)));
     const skip = (currentPage - 1) * pageSize;
-    
+
     const sort: any = {};
     sort[sortBy] = sortOrder === 'asc' ? 1 : -1;
 
@@ -318,20 +325,24 @@ export class SubjectService {
     if (!Types.ObjectId.isValid(userId)) {
       throw new BadRequestException('Invalid user ID');
     }
-    
-    return this.subjectModel.countDocuments({ 
-      createdBy: new Types.ObjectId(userId) 
-    }).exec();
+
+    return this.subjectModel
+      .countDocuments({
+        createdBy: new Types.ObjectId(userId),
+      })
+      .exec();
   }
 
   async countActiveSubjectsByUser(userId: string): Promise<number> {
     if (!Types.ObjectId.isValid(userId)) {
       throw new BadRequestException('Invalid user ID');
     }
-    
-    return this.subjectModel.countDocuments({ 
-      createdBy: new Types.ObjectId(userId),
-      isActive: true 
-    }).exec();
+
+    return this.subjectModel
+      .countDocuments({
+        createdBy: new Types.ObjectId(userId),
+        isActive: true,
+      })
+      .exec();
   }
 }

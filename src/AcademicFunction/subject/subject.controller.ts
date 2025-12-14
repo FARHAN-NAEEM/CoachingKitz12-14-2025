@@ -62,7 +62,7 @@ export class SubjectController {
           _id: '507f1f77bcf86cd799439022',
           email: 'admin@example.com',
           username: 'admin',
-          role: 'user_admin'
+          role: 'user_admin',
         },
         createdAt: '2023-12-06T10:30:00.000Z',
         updatedAt: '2023-12-06T10:30:00.000Z',
@@ -75,7 +75,10 @@ export class SubjectController {
     schema: {
       example: {
         statusCode: 400,
-        message: ['subjectName must be a string', 'subjectName must be at least 2 characters'],
+        message: [
+          'subjectName must be a string',
+          'subjectName must be at least 2 characters',
+        ],
         error: 'Bad Request',
       },
     },
@@ -119,10 +122,7 @@ export class SubjectController {
       },
     },
   })
-  create(
-    @Body() dto: CreateSubjectDto,
-    @Req() req: Request
-  ) {
+  create(@Body() dto: CreateSubjectDto, @Req() req: Request) {
     const user = req.user as any;
     if (!user || !user._id) {
       throw new Error('User authentication failed - no user ID found');
@@ -174,7 +174,7 @@ export class SubjectController {
               _id: '507f1f77bcf86cd799439022',
               email: 'admin@example.com',
               username: 'admin',
-              role: 'user_admin'
+              role: 'user_admin',
             },
             updatedBy: null,
             createdAt: '2023-12-06T10:30:00.000Z',
@@ -189,7 +189,7 @@ export class SubjectController {
               _id: '507f1f77bcf86cd799439023',
               email: 'teacher@example.com',
               username: 'teacher',
-              role: 'staff'
+              role: 'staff',
             },
             updatedBy: null,
             createdAt: '2023-12-06T10:30:00.000Z',
@@ -200,7 +200,7 @@ export class SubjectController {
           total: 2,
           page: 1,
           limit: 20,
-          totalPages: 1
+          totalPages: 1,
         },
       },
     },
@@ -264,7 +264,7 @@ export class SubjectController {
           _id: '507f1f77bcf86cd799439022',
           email: 'admin@example.com',
           username: 'admin',
-          role: 'user_admin'
+          role: 'user_admin',
         },
         updatedBy: null,
         createdAt: '2023-12-06T10:30:00.000Z',
@@ -338,13 +338,13 @@ export class SubjectController {
           _id: '507f1f77bcf86cd799439022',
           email: 'admin@example.com',
           username: 'admin',
-          role: 'user_admin'
+          role: 'user_admin',
         },
         updatedBy: {
           _id: '507f1f77bcf86cd799439023',
           email: 'teacher@example.com',
           username: 'teacher',
-          role: 'staff'
+          role: 'staff',
         },
         createdAt: '2023-12-06T10:30:00.000Z',
         updatedAt: '2023-12-06T11:30:00.000Z',
@@ -368,7 +368,10 @@ export class SubjectController {
     schema: {
       example: {
         statusCode: 400,
-        message: ['subjectName must be a string', 'subjectName must be at least 2 characters'],
+        message: [
+          'subjectName must be a string',
+          'subjectName must be at least 2 characters',
+        ],
         error: 'Bad Request',
       },
     },
@@ -413,9 +416,9 @@ export class SubjectController {
     },
   })
   update(
-    @Param('id') id: string, 
+    @Param('id') id: string,
     @Body() dto: UpdateSubjectDto,
-    @Req() req: Request
+    @Req() req: Request,
   ) {
     const user = req.user as any;
     if (!user || !user._id) {
@@ -512,7 +515,7 @@ export class SubjectController {
             _id: '507f1f77bcf86cd799439022',
             email: 'admin@example.com',
             username: 'admin',
-            role: 'user_admin'
+            role: 'user_admin',
           },
           updatedBy: null,
         },
@@ -586,13 +589,13 @@ export class SubjectController {
           _id: '507f1f77bcf86cd799439022',
           email: 'admin@example.com',
           username: 'admin',
-          role: 'user_admin'
+          role: 'user_admin',
         },
         updatedBy: {
           _id: '507f1f77bcf86cd799439023',
           email: 'teacher@example.com',
           username: 'teacher',
-          role: 'staff'
+          role: 'staff',
         },
         message: 'Subject status updated successfully',
       },
@@ -637,10 +640,7 @@ export class SubjectController {
       },
     },
   })
-  async toggleActive(
-    @Param('id') id: string,
-    @Req() req: Request
-  ) {
+  async toggleActive(@Param('id') id: string, @Req() req: Request) {
     const user = req.user as any;
     if (!user || !user._id) {
       throw new Error('User authentication failed - no user ID found');
@@ -688,14 +688,14 @@ export class SubjectController {
     if (!user || !user._id) {
       throw new Error('User authentication failed - no user ID found');
     }
-    
+
     const query = {
       search,
       isActive,
       page: page ? Number(page) : 1,
       limit: limit ? Number(limit) : 10,
     };
-    
+
     return this.subjectService.findByCreator(user._id, query);
   }
 }

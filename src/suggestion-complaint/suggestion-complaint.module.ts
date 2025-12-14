@@ -4,10 +4,11 @@ import { Feedback, FeedbackSchema } from './schemas/feedback.schema';
 import { FeedbackService } from './services/feedback.service';
 import { FeedbackController } from './services/feedback.controller';
 
-
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: Feedback.name, schema: FeedbackSchema }])
+    MongooseModule.forFeature([
+      { name: Feedback.name, schema: FeedbackSchema },
+    ]),
   ],
   providers: [FeedbackService],
   controllers: [FeedbackController],

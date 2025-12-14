@@ -1,4 +1,9 @@
-import { AdmissionStatus, AdmissionType, Gender, Religion } from "../schema/admission.schema";
+import {
+  AdmissionStatus,
+  AdmissionType,
+  Gender,
+  Religion,
+} from '../schema/admission.schema';
 
 export class AdmissionResponseDto {
   _id: string;
@@ -34,13 +39,15 @@ export class AdmissionResponseDto {
   remarks?: string;
   completedAt?: Date;
   approvedAt?: Date;
-  createdBy?: {  // <-- Add ? to make it optional
+  createdBy?: {
+    // <-- Add ? to make it optional
     _id: string;
     email?: string;
     username?: string;
     role?: string;
   };
-  updatedBy?: {  // <-- Already optional, but confirm it has ?
+  updatedBy?: {
+    // <-- Already optional, but confirm it has ?
     _id: string;
     email?: string;
     username?: string;

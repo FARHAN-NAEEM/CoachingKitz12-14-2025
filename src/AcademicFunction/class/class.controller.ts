@@ -57,7 +57,7 @@ export class ClassController {
           _id: '507f1f77bcf86cd799439022',
           email: 'admin@example.com',
           username: 'admin',
-          role: 'user_admin'
+          role: 'user_admin',
         },
         createdAt: '2023-12-06T10:30:00.000Z',
         updatedAt: '2023-12-06T10:30:00.000Z',
@@ -70,7 +70,10 @@ export class ClassController {
     schema: {
       example: {
         statusCode: 400,
-        message: ['classname must be a string', 'classname must be at least 2 characters'],
+        message: [
+          'classname must be a string',
+          'classname must be at least 2 characters',
+        ],
         error: 'Bad Request',
       },
     },
@@ -114,24 +117,21 @@ export class ClassController {
       },
     },
   })
-  create(
-    @Body() dto: CreateClassDto,
-    @Req() req: Request
-  ) {
+  create(@Body() dto: CreateClassDto, @Req() req: Request) {
     console.log('=== Controller Debug ===');
     console.log('Request user object:', req.user);
     console.log('User ID from request:', (req.user as any)?._id);
-    
+
     const user = req.user as any;
-    
+
     if (!user || !user._id) {
       console.error('ERROR: No user or user._id found in request');
       throw new Error('User authentication failed - no user ID found');
     }
-    
+
     console.log('Passing userId to service:', user._id);
     console.log('=== End Controller Debug ===');
-    
+
     return this.classService.create(dto, user._id);
   }
 
@@ -193,13 +193,13 @@ export class ClassController {
               _id: '507f1f77bcf86cd799439022',
               email: 'admin@example.com',
               username: 'admin',
-              role: 'user_admin'
+              role: 'user_admin',
             },
             updatedBy: {
               _id: '507f1f77bcf86cd799439022',
               email: 'admin@example.com',
               username: 'admin',
-              role: 'user_admin'
+              role: 'user_admin',
             },
             createdAt: '2023-12-06T10:30:00.000Z',
             updatedAt: '2023-12-06T10:30:00.000Z',
@@ -213,7 +213,7 @@ export class ClassController {
               _id: '507f1f77bcf86cd799439023',
               email: 'teacher@example.com',
               username: 'teacher',
-              role: 'staff'
+              role: 'staff',
             },
             updatedBy: null,
             createdAt: '2023-12-06T10:30:00.000Z',
@@ -295,13 +295,13 @@ export class ClassController {
           _id: '507f1f77bcf86cd799439022',
           email: 'admin@example.com',
           username: 'admin',
-          role: 'user_admin'
+          role: 'user_admin',
         },
         updatedBy: {
           _id: '507f1f77bcf86cd799439022',
           email: 'admin@example.com',
           username: 'admin',
-          role: 'user_admin'
+          role: 'user_admin',
         },
         createdAt: '2023-12-06T10:30:00.000Z',
         updatedAt: '2023-12-06T10:30:00.000Z',
@@ -373,13 +373,13 @@ export class ClassController {
           _id: '507f1f77bcf86cd799439022',
           email: 'admin@example.com',
           username: 'admin',
-          role: 'user_admin'
+          role: 'user_admin',
         },
         updatedBy: {
           _id: '507f1f77bcf86cd799439023',
           email: 'teacher@example.com',
           username: 'teacher',
-          role: 'staff'
+          role: 'staff',
         },
         createdAt: '2023-12-06T10:30:00.000Z',
         updatedAt: '2023-12-06T11:30:00.000Z',
@@ -403,7 +403,10 @@ export class ClassController {
     schema: {
       example: {
         statusCode: 400,
-        message: ['classname must be a string', 'classname must be at least 2 characters'],
+        message: [
+          'classname must be a string',
+          'classname must be at least 2 characters',
+        ],
         error: 'Bad Request',
       },
     },
@@ -448,9 +451,9 @@ export class ClassController {
     },
   })
   update(
-    @Param('id') id: string, 
+    @Param('id') id: string,
     @Body() dto: UpdateClassDto,
-    @Req() req: Request
+    @Req() req: Request,
   ) {
     const user = req.user as any;
     if (!user || !user._id) {
@@ -547,13 +550,13 @@ export class ClassController {
             _id: '507f1f77bcf86cd799439022',
             email: 'admin@example.com',
             username: 'admin',
-            role: 'user_admin'
+            role: 'user_admin',
           },
           updatedBy: {
             _id: '507f1f77bcf86cd799439022',
             email: 'admin@example.com',
             username: 'admin',
-            role: 'user_admin'
+            role: 'user_admin',
           },
         },
         totalBatches: 5,
@@ -626,13 +629,13 @@ export class ClassController {
           _id: '507f1f77bcf86cd799439022',
           email: 'admin@example.com',
           username: 'admin',
-          role: 'user_admin'
+          role: 'user_admin',
         },
         updatedBy: {
           _id: '507f1f77bcf86cd799439023',
           email: 'teacher@example.com',
           username: 'teacher',
-          role: 'staff'
+          role: 'staff',
         },
         message: 'Class status updated successfully',
       },
@@ -677,10 +680,7 @@ export class ClassController {
       },
     },
   })
-  async toggleActive(
-    @Param('id') id: string,
-    @Req() req: Request
-  ) {
+  async toggleActive(@Param('id') id: string, @Req() req: Request) {
     const user = req.user as any;
     if (!user || !user._id) {
       throw new Error('User authentication failed - no user ID found');
@@ -698,7 +698,7 @@ export class ClassController {
       user: user,
       userId: user?._id,
       userType: typeof user?._id,
-      isObjectId: require('mongoose').Types.ObjectId.isValid(user?._id)
+      isObjectId: require('mongoose').Types.ObjectId.isValid(user?._id),
     };
   }
 }

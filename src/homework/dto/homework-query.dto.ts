@@ -10,7 +10,9 @@ import {
 import { Type } from 'class-transformer';
 
 export class HomeworkQueryDto {
-  @ApiPropertyOptional({ description: 'Search by homework name or description' })
+  @ApiPropertyOptional({
+    description: 'Search by homework name or description',
+  })
   @IsOptional()
   @IsString()
   search?: string;
@@ -45,19 +47,19 @@ export class HomeworkQueryDto {
   @IsBooleanString()
   isActive?: string;
 
-  @ApiPropertyOptional({ 
-    description: 'Sort field', 
+  @ApiPropertyOptional({
+    description: 'Sort field',
     enum: ['homeworkName', 'homeworkDate', 'createdAt', 'updatedAt'],
-    default: 'createdAt' 
+    default: 'createdAt',
   })
   @IsOptional()
   @IsEnum(['homeworkName', 'homeworkDate', 'createdAt', 'updatedAt'])
   sortBy?: string = 'createdAt';
 
-  @ApiPropertyOptional({ 
-    description: 'Sort order', 
+  @ApiPropertyOptional({
+    description: 'Sort order',
     enum: ['asc', 'desc'],
-    default: 'desc' 
+    default: 'desc',
   })
   @IsOptional()
   @IsEnum(['asc', 'desc'])

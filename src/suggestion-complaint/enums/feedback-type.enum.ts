@@ -3,5 +3,5 @@ export enum FeedbackType {
   SUGGESTION = 'suggestion',
   COMPLAINT = 'complaint',
   COMPLIMENT = 'compliment',
-  FEEDBACK = 'feedback'
+  FEEDBACK = 'feedback',
 }

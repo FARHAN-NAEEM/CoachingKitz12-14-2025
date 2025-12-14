@@ -21,7 +21,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const response = exception.getResponse() as any;
-      
+
       message = response.message || exception.message;
       error = response.error || exception.name;
     } else if (exception instanceof Error) {
@@ -30,12 +30,15 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }
 
     // Log error
-    console.error(`[${new Date().toISOString()}] ${request.method} ${request.url}`, {
-      status,
-      message,
-      error,
-      stack: exception instanceof Error ? exception.stack : undefined,
-    });
+    console.error(
+      `[${new Date().toISOString()}] ${request.method} ${request.url}`,
+      {
+        status,
+        message,
+        error,
+        stack: exception instanceof Error ? exception.stack : undefined,
+      },
+    );
 
     response.status(status).json({
       statusCode: status,
