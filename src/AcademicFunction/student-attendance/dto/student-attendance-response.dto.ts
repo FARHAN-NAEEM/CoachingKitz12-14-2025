@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, getSchemaPath } from '@nestjs/swagger';
 import { AttendanceType } from '../student-attendance.schema';
 
 export class ClassRefDto {
@@ -32,10 +32,20 @@ export class StudentAttendanceResponseDto {
   @ApiProperty({ example: '507f1f77bcf86cd799439013' })
   _id: string;
 
-  @ApiProperty({ oneOf: [{ type: String }, { $ref: '#/components/schemas/ClassRefDto' }] })
+  @ApiProperty({
+    oneOf: [
+      { type: 'string' },
+      { $ref: getSchemaPath(ClassRefDto) },
+    ],
+  })
   class: string | ClassRefDto;
 
-  @ApiProperty({ oneOf: [{ type: String }, { $ref: '#/components/schemas/BatchRefDto' }] })
+  @ApiProperty({
+    oneOf: [
+      { type: 'string' },
+      { $ref: getSchemaPath(BatchRefDto) },
+    ],
+  })
   batch: string | BatchRefDto;
 
   @ApiProperty({ example: '2025-12-14T00:00:00.000Z' })
@@ -56,10 +66,21 @@ export class StudentAttendanceResponseDto {
   @ApiProperty({ example: true })
   isActive: boolean;
 
-  @ApiProperty({ oneOf: [{ type: String }, { $ref: '#/components/schemas/UserRefDto' }] })
+  @ApiProperty({
+    oneOf: [
+      { type: 'string' },
+      { $ref: getSchemaPath(UserRefDto) },
+    ],
+  })
   createdBy: string | UserRefDto;
 
-  @ApiProperty({ required: false, oneOf: [{ type: String }, { $ref: '#/components/schemas/UserRefDto' }] })
+  @ApiProperty({
+    required: false,
+    oneOf: [
+      { type: 'string' },
+      { $ref: getSchemaPath(UserRefDto) },
+    ],
+  })
   updatedBy?: string | UserRefDto;
 
   @ApiProperty({ example: '2025-12-14T10:30:00.000Z' })
