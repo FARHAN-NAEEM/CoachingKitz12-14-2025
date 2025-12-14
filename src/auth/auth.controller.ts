@@ -1,22 +1,22 @@
-import { 
-  Controller, 
-  Post, 
-  Body, 
-  UseGuards, 
-  Request, 
-  HttpCode, 
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  Request,
+  HttpCode,
   HttpStatus,
   Get,
   UsePipes,
   ValidationPipe,
-  BadRequestException
+  BadRequestException,
 } from '@nestjs/common';
-import { 
-  ApiTags, 
-  ApiOperation, 
-  ApiResponse, 
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
   ApiBearerAuth,
-  ApiBody 
+  ApiBody,
 } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
@@ -35,8 +35,8 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'User login' })
   @ApiBody({ type: LoginDto })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'Login successful',
     schema: {
       example: {
@@ -46,33 +46,36 @@ export class AuthController {
           role: 'staff',
           designation: 'Software Developer',
           createdAt: '2023-12-06T10:30:00.000Z',
-          updatedAt: '2023-12-06T10:30:00.000Z'
+          updatedAt: '2023-12-06T10:30:00.000Z',
         },
-        accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
-      }
-    }
+        accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+      },
+    },
   })
-  @ApiResponse({ 
-    status: 401, 
+  @ApiResponse({
+    status: 401,
     description: 'Unauthorized - Invalid email or password',
     schema: {
       example: {
         statusCode: 401,
         message: 'Invalid email or password',
-        error: 'Unauthorized'
-      }
-    }
+        error: 'Unauthorized',
+      },
+    },
   })
-  @ApiResponse({ 
-    status: 400, 
+  @ApiResponse({
+    status: 400,
     description: 'Bad request - Validation error',
     schema: {
       example: {
         statusCode: 400,
-        message: ['email must be an email', 'password must be at least 6 characters'],
-        error: 'Bad Request'
-      }
-    }
+        message: [
+          'email must be an email',
+          'password must be at least 6 characters',
+        ],
+        error: 'Bad Request',
+      },
+    },
   })
   async login(@Body() loginDto: LoginDto, @Request() req) {
     return this.authService.login(req.user);
@@ -82,8 +85,8 @@ export class AuthController {
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'User registration' })
   @ApiBody({ type: RegisterDto })
-  @ApiResponse({ 
-    status: 201, 
+  @ApiResponse({
+    status: 201,
     description: 'Registration successful',
     schema: {
       example: {
@@ -95,44 +98,47 @@ export class AuthController {
           salary: 0,
           joiningDate: '2023-12-06T10:30:00.000Z',
           createdAt: '2023-12-06T10:30:00.000Z',
-          updatedAt: '2023-12-06T10:30:00.000Z'
+          updatedAt: '2023-12-06T10:30:00.000Z',
         },
-        accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
-      }
-    }
+        accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+      },
+    },
   })
-  @ApiResponse({ 
-    status: 400, 
+  @ApiResponse({
+    status: 400,
     description: 'Bad request - Validation error',
     schema: {
       example: {
         statusCode: 400,
-        message: ['email must be an email', 'password must be at least 6 characters'],
-        error: 'Bad Request'
-      }
-    }
+        message: [
+          'email must be an email',
+          'password must be at least 6 characters',
+        ],
+        error: 'Bad Request',
+      },
+    },
   })
-  @ApiResponse({ 
-    status: 409, 
+  @ApiResponse({
+    status: 409,
     description: 'Conflict - Email already exists',
     schema: {
       example: {
         statusCode: 409,
         message: 'Email already exists',
-        error: 'Conflict'
-      }
-    }
+        error: 'Conflict',
+      },
+    },
   })
-  @ApiResponse({ 
-    status: 403, 
+  @ApiResponse({
+    status: 403,
     description: 'Forbidden - Invalid role assignment',
     schema: {
       example: {
         statusCode: 403,
         message: 'Only staff role can be assigned during registration',
-        error: 'Forbidden'
-      }
-    }
+        error: 'Forbidden',
+      },
+    },
   })
   async register(@Body() registerDto: RegisterDto) {
     return this.authService.register(registerDto);
@@ -142,8 +148,8 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Get authenticated user profile' })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'Returns user profile',
     schema: {
       example: {
@@ -157,20 +163,20 @@ export class AuthController {
         username: 'johndoe',
         address: '123 Main St',
         createdAt: '2023-01-15T00:00:00.000Z',
-        updatedAt: '2023-12-06T10:30:00.000Z'
-      }
-    }
+        updatedAt: '2023-12-06T10:30:00.000Z',
+      },
+    },
   })
-  @ApiResponse({ 
-    status: 401, 
+  @ApiResponse({
+    status: 401,
     description: 'Unauthorized - Invalid or missing token',
     schema: {
       example: {
         statusCode: 401,
         message: 'Unauthorized',
-        error: 'Unauthorized'
-      }
-    }
+        error: 'Unauthorized',
+      },
+    },
   })
   async getProfile(@Request() req) {
     return req.user;
@@ -185,42 +191,42 @@ export class AuthController {
       properties: {
         refreshToken: {
           type: 'string',
-          example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
-        }
+          example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+        },
       },
-      required: ['refreshToken']
-    }
+      required: ['refreshToken'],
+    },
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'Token refreshed successfully',
     schema: {
       example: {
-        accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
-      }
-    }
+        accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+      },
+    },
   })
-  @ApiResponse({ 
-    status: 401, 
+  @ApiResponse({
+    status: 401,
     description: 'Unauthorized - Invalid refresh token',
     schema: {
       example: {
         statusCode: 401,
         message: 'Invalid refresh token',
-        error: 'Unauthorized'
-      }
-    }
+        error: 'Unauthorized',
+      },
+    },
   })
-  @ApiResponse({ 
-    status: 400, 
+  @ApiResponse({
+    status: 400,
     description: 'Bad request - Missing refresh token',
     schema: {
       example: {
         statusCode: 400,
         message: 'refreshToken is required',
-        error: 'Bad Request'
-      }
-    }
+        error: 'Bad Request',
+      },
+    },
   })
   async refreshToken(@Body('refreshToken') refreshToken: string) {
     if (!refreshToken) {
@@ -238,14 +244,14 @@ export class AuthController {
       properties: {
         token: {
           type: 'string',
-          example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
-        }
+          example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+        },
       },
-      required: ['token']
-    }
+      required: ['token'],
+    },
   })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'Token is valid',
     schema: {
       example: {
@@ -253,32 +259,32 @@ export class AuthController {
         user: {
           _id: '507f1f77bcf86cd799439011',
           email: 'user@example.com',
-          role: 'staff'
-        }
-      }
-    }
+          role: 'staff',
+        },
+      },
+    },
   })
-  @ApiResponse({ 
-    status: 401, 
+  @ApiResponse({
+    status: 401,
     description: 'Token is invalid or expired',
     schema: {
       example: {
         statusCode: 401,
         message: 'Invalid token',
-        error: 'Unauthorized'
-      }
-    }
+        error: 'Unauthorized',
+      },
+    },
   })
-  @ApiResponse({ 
-    status: 400, 
+  @ApiResponse({
+    status: 400,
     description: 'Bad request - Missing token',
     schema: {
       example: {
         statusCode: 400,
         message: 'token is required',
-        error: 'Bad Request'
-      }
-    }
+        error: 'Bad Request',
+      },
+    },
   })
   async validateToken(@Body('token') token: string) {
     if (!token) {
@@ -293,25 +299,25 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'User logout' })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'Logout successful',
     schema: {
       example: {
-        message: 'Logged out successfully'
-      }
-    }
+        message: 'Logged out successfully',
+      },
+    },
   })
-  @ApiResponse({ 
-    status: 401, 
+  @ApiResponse({
+    status: 401,
     description: 'Unauthorized',
     schema: {
       example: {
         statusCode: 401,
         message: 'Unauthorized',
-        error: 'Unauthorized'
-      }
-    }
+        error: 'Unauthorized',
+      },
+    },
   })
   async logout(@Request() req) {
     // In a stateless JWT system, logout is typically handled client-side

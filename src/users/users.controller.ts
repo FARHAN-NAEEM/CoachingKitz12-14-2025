@@ -1,24 +1,24 @@
-import { 
-  Controller, 
-  Get, 
-  Post, 
-  Body, 
-  Patch, 
-  Param, 
-  Delete, 
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
   UseGuards,
   Request,
   Query,
   HttpStatus,
-  HttpCode
+  HttpCode,
 } from '@nestjs/common';
-import { 
-  ApiTags, 
-  ApiOperation, 
-  ApiResponse, 
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
   ApiBearerAuth,
   ApiParam,
-  ApiQuery
+  ApiQuery,
 } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -72,16 +72,16 @@ export class UsersController {
     if (!Object.values(UserRole).includes(role)) {
       throw new Error('Invalid role');
     }
-    
+
     const users = await this.usersService.findByRole(role);
-    
+
     // Filter based on permissions
     if (req.user.role === UserRole.USER_ADMIN) {
-      return users.filter(user => 
-        user.role === UserRole.STAFF && user.adminId === req.user._id
+      return users.filter(
+        (user) => user.role === UserRole.STAFF && user.adminId === req.user._id,
       );
     }
-    
+
     return users;
   }
 
@@ -93,15 +93,15 @@ export class UsersController {
   @ApiResponse({ status: 404, description: 'User not found' })
   async findOne(@Param('id') id: string, @Request() req) {
     const user = await this.usersService.findOne(id);
-    
+
     // Check permissions
     const currentUser = req.user;
     const targetUser = { _id: user._id, role: user.role } as any;
-    
+
     if (currentUser.role === UserRole.STAFF && user._id !== currentUser._id) {
       throw new Error('Not authorized');
     }
-    
+
     if (currentUser.role === UserRole.USER_ADMIN) {
       if (user.role === UserRole.SUPER_ADMIN) {
         throw new Error('Not authorized');
@@ -113,7 +113,7 @@ export class UsersController {
         throw new Error('Not authorized');
       }
     }
-    
+
     return user;
   }
 
@@ -145,14 +145,14 @@ export class UsersController {
     return this.usersService.remove(id, req.user);
   }
 
-    @Get('staff/my-staff')
-    @Roles(UserRole.SUPER_ADMIN, UserRole.USER_ADMIN)  // Changed: Added SUPER_ADMIN
-    @ApiOperation({ summary: 'Get staff created by current admin' })
-    @ApiResponse({ status: 200, description: 'Returns staff list' })
-    @ApiResponse({ status: 403, description: 'Forbidden' })
-    async getMyStaff(@Request() req) {
+  @Get('staff/my-staff')
+  @Roles(UserRole.SUPER_ADMIN, UserRole.USER_ADMIN) // Changed: Added SUPER_ADMIN
+  @ApiOperation({ summary: 'Get staff created by current admin' })
+  @ApiResponse({ status: 200, description: 'Returns staff list' })
+  @ApiResponse({ status: 403, description: 'Forbidden' })
+  async getMyStaff(@Request() req) {
     return this.usersService.findStaffByAdmin(req.user._id);
-    }
+  }
 
   @Get('count/total')
   @Roles(UserRole.SUPER_ADMIN)

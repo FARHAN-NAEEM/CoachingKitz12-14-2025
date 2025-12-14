@@ -4,10 +4,12 @@ import { HomeworkController } from './homework.controller';
 import { HomeworkService } from './homework.service';
 import { Homework, HomeworkSchema } from './homework.schema';
 import { Class, ClassSchema } from 'src/AcademicFunction/class/class.schema';
-import { Subject, SubjectSchema } from 'src/AcademicFunction/subject/subject.schema';
+import {
+  Subject,
+  SubjectSchema,
+} from 'src/AcademicFunction/subject/subject.schema';
 import { Batch, BatchSchema } from 'src/AcademicFunction/btach/batch.schema';
 import { User, UserSchema } from 'src/users/schemas/user.schema';
-
 
 @Module({
   imports: [

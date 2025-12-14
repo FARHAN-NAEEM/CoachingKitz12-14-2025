@@ -6,15 +6,14 @@ import { AdmissionController } from './admission.controller';
 import { AdmissionService } from './admission.service';
 import { Admission, AdmissionSchema } from './schema/admission.schema';
 
-
 @Module({
   imports: [
     MongooseModule.forFeature([
-      { name: Admission.name, schema: AdmissionSchema }
-    ])
+      { name: Admission.name, schema: AdmissionSchema },
+    ]),
   ],
   controllers: [AdmissionController],
   providers: [AdmissionService],
-  exports: [AdmissionService]
+  exports: [AdmissionService],
 })
 export class AdmissionModule {}

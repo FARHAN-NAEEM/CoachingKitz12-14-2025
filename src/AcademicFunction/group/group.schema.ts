@@ -8,17 +8,17 @@ export class Group {
   @Prop({ required: true, unique: true, trim: true })
   groupName: string;
 
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'User', 
-    required: true 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'User',
+    required: true,
   })
   createdBy: Types.ObjectId;
 
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'User', 
-    default: null 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'User',
+    default: null,
   })
   updatedBy: Types.ObjectId | null;
 
@@ -32,4 +32,7 @@ export class Group {
 export const GroupSchema = SchemaFactory.createForClass(Group);
 
 // Create a case-insensitive unique index for groupName
-GroupSchema.index({ groupName: 1 }, { unique: true, collation: { locale: 'en', strength: 2 } });
+GroupSchema.index(
+  { groupName: 1 },
+  { unique: true, collation: { locale: 'en', strength: 2 } },
+);

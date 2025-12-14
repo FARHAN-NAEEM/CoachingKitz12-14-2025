@@ -122,8 +122,10 @@ export class User extends Document<Types.ObjectId> {
 
     if (this.isUserAdmin()) {
       if (targetUser.isSuperAdmin()) return false;
-      if (targetUser.isUserAdmin() && !targetUser._id.equals(this._id)) return false;
-      if (targetUser.isStaff() && !targetUser.adminId?.equals(this._id)) return false;
+      if (targetUser.isUserAdmin() && !targetUser._id.equals(this._id))
+        return false;
+      if (targetUser.isStaff() && !targetUser.adminId?.equals(this._id))
+        return false;
       return true;
     }
 

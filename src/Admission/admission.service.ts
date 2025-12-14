@@ -1,15 +1,22 @@
-import { 
-  Injectable, 
-  NotFoundException, 
+import {
+  Injectable,
+  NotFoundException,
   BadRequestException,
   ConflictException,
-  ForbiddenException 
+  ForbiddenException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { CreateAdmissionDto } from './dto/create-admission.dto';
 import { UpdateAdmissionDto } from './dto/update-admission.dto';
-import { Admission, AdmissionDocument, AdmissionStatus, Gender, Religion, AdmissionBatch } from './schema/admission.schema';
+import {
+  Admission,
+  AdmissionDocument,
+  AdmissionStatus,
+  Gender,
+  Religion,
+  AdmissionBatch,
+} from './schema/admission.schema';
 
 @Injectable()
 export class AdmissionService {
@@ -25,18 +32,26 @@ export class AdmissionService {
     }
 
     const date = new Date(dateString);
-    
+
     if (isNaN(date.getTime())) {
-      throw new BadRequestException(`Invalid date format: ${dateString}. Use YYYY-MM-DD`);
+      throw new BadRequestException(
+        `Invalid date format: ${dateString}. Use YYYY-MM-DD`,
+      );
     }
-    
+
     return date;
   }
 
   // Create new admission with client-provided registrationId
-  async create(createAdmissionDto: CreateAdmissionDto, userId: string): Promise<AdmissionDocument> {
+  async create(
+    createAdmissionDto: CreateAdmissionDto,
+    userId: string,
+  ): Promise<AdmissionDocument> {
     try {
-      console.log('Raw DTO received:', JSON.stringify(createAdmissionDto, null, 2));
+      console.log(
+        'Raw DTO received:',
+        JSON.stringify(createAdmissionDto, null, 2),
+      );
 
       // Client MUST provide registrationId
       if (!createAdmissionDto.registrationId) {
@@ -49,19 +64,19 @@ export class AdmissionService {
       }
 
       // Check if registration ID already exists
-      const existing = await this.admissionModel.findOne({ 
-        registrationId: createAdmissionDto.registrationId.trim()
+      const existing = await this.admissionModel.findOne({
+        registrationId: createAdmissionDto.registrationId.trim(),
       });
-      
+
       if (existing) {
         throw new ConflictException('Registration ID already exists');
       }
 
       // Parse dates
-      const studentDateOfBirth = createAdmissionDto.studentDateOfBirth 
+      const studentDateOfBirth = createAdmissionDto.studentDateOfBirth
         ? this.parseDate(createAdmissionDto.studentDateOfBirth)
         : undefined;
-      
+
       let admissionDate = new Date();
       if (createAdmissionDto.admissionDate) {
         const parsedDate = this.parseDate(createAdmissionDto.admissionDate);
@@ -73,7 +88,7 @@ export class AdmissionService {
       // Parse batch data
       let batchData = createAdmissionDto.batch_with_subjects;
       let batches: AdmissionBatch[] = [];
-      
+
       if (batchData) {
         if (typeof batchData === 'string') {
           try {
@@ -85,17 +100,20 @@ export class AdmissionService {
               // Handle the nested structure from your payload
               const parsed = JSON.parse(batchData);
               if (parsed['batch-index-0']) {
-                batchData = [{
-                  batchName: parsed['batch-index-0'].batch_name,
-                  batchId: parsed['batch-index-0'].batch_id,
-                  subjects: parsed['batch-index-0'].subjects?.map((s: any) => ({
-                    subjectName: s.subject_name,
-                    subjectId: s.subject_id
-                  })) || [],
-                  admissionFee: parsed['batch-index-0'].admission_fee,
-                  tuitionFee: parsed['batch-index-0'].tution_fee,
-                  courseFee: parsed['batch-index-0'].course_fee
-                }];
+                batchData = [
+                  {
+                    batchName: parsed['batch-index-0'].batch_name,
+                    batchId: parsed['batch-index-0'].batch_id,
+                    subjects:
+                      parsed['batch-index-0'].subjects?.map((s: any) => ({
+                        subjectName: s.subject_name,
+                        subjectId: s.subject_id,
+                      })) || [],
+                    admissionFee: parsed['batch-index-0'].admission_fee,
+                    tuitionFee: parsed['batch-index-0'].tution_fee,
+                    courseFee: parsed['batch-index-0'].course_fee,
+                  },
+                ];
               }
             } catch (e) {
               console.error('Failed to parse nested batch data:', e);
@@ -109,11 +127,16 @@ export class AdmissionService {
             batch: new Types.ObjectId(),
             batchName: batch.batchName || batch.batch_name || '',
             batchId: Number(batch.batchId || batch.batch_id) || 0,
-            subjects: Array.isArray(batch.subjects) ? batch.subjects.map((subject: any) => ({
-              subjectName: subject.subjectName || subject.subject_name || '',
-              subjectId: Number(subject.subjectId || subject.subject_id) || 0,
-            })) : [],
-            admissionFee: Number(batch.admissionFee || batch.admission_fee) || 0,
+            subjects: Array.isArray(batch.subjects)
+              ? batch.subjects.map((subject: any) => ({
+                  subjectName:
+                    subject.subjectName || subject.subject_name || '',
+                  subjectId:
+                    Number(subject.subjectId || subject.subject_id) || 0,
+                }))
+              : [],
+            admissionFee:
+              Number(batch.admissionFee || batch.admission_fee) || 0,
             tuitionFee: Number(batch.tuitionFee || batch.tution_fee) || 0,
             courseFee: Number(batch.courseFee || batch.course_fee) || 0,
           })) as AdmissionBatch[];
@@ -125,8 +148,8 @@ export class AdmissionService {
         registrationId: createAdmissionDto.registrationId.trim(),
         name: createAdmissionDto.name.trim(),
         instituteName: createAdmissionDto.instituteName.trim(),
-        studentGender: createAdmissionDto.studentGender as Gender,
-        religion: createAdmissionDto.religion as Religion,
+        studentGender: createAdmissionDto.studentGender,
+        religion: createAdmissionDto.religion,
         guardianMobileNumber: createAdmissionDto.guardianMobileNumber.trim(),
         admissionDate: admissionDate,
         status: AdmissionStatus.PENDING,
@@ -145,13 +168,15 @@ export class AdmissionService {
         admissionData.presentAddress = createAdmissionDto.presentAddress.trim();
       }
       if (createAdmissionDto.permanentAddress) {
-        admissionData.permanentAddress = createAdmissionDto.permanentAddress.trim();
+        admissionData.permanentAddress =
+          createAdmissionDto.permanentAddress.trim();
       }
       if (createAdmissionDto.whatsappMobile) {
         admissionData.whatsappMobile = createAdmissionDto.whatsappMobile.trim();
       }
       if (createAdmissionDto.studentMobileNumber) {
-        admissionData.studentMobileNumber = createAdmissionDto.studentMobileNumber.trim();
+        admissionData.studentMobileNumber =
+          createAdmissionDto.studentMobileNumber.trim();
       }
       if (createAdmissionDto.fathersName) {
         admissionData.fathersName = createAdmissionDto.fathersName.trim();
@@ -160,7 +185,8 @@ export class AdmissionService {
         admissionData.mothersName = createAdmissionDto.mothersName.trim();
       }
       if (createAdmissionDto.motherMobileNumber) {
-        admissionData.motherMobileNumber = createAdmissionDto.motherMobileNumber.trim();
+        admissionData.motherMobileNumber =
+          createAdmissionDto.motherMobileNumber.trim();
       }
       if (createAdmissionDto.admissionType) {
         admissionData.admissionType = createAdmissionDto.admissionType;
@@ -185,13 +211,13 @@ export class AdmissionService {
 
       const createdAdmission = new this.admissionModel(admissionData);
       const savedAdmission = await createdAdmission.save();
-      
+
       // Populate user fields
       await savedAdmission.populate([
         { path: 'createdBy', select: 'email username role' },
-        { path: 'updatedBy', select: 'email username role' }
+        { path: 'updatedBy', select: 'email username role' },
       ]);
-      
+
       return savedAdmission;
     } catch (error: any) {
       console.error('Error creating admission:', error);
@@ -207,15 +233,17 @@ export class AdmissionService {
 
   // Update admission by registration ID
   async update(
-    registrationId: string, 
+    registrationId: string,
     updateAdmissionDto: UpdateAdmissionDto,
-    userId?: string
+    userId?: string,
   ): Promise<AdmissionDocument> {
     try {
       const admission = await this.admissionModel.findOne({ registrationId });
-      
+
       if (!admission) {
-        throw new NotFoundException(`Admission with registration ID ${registrationId} not found`);
+        throw new NotFoundException(
+          `Admission with registration ID ${registrationId} not found`,
+        );
       }
 
       const updateData: any = { ...updateAdmissionDto };
@@ -230,7 +258,9 @@ export class AdmissionService {
 
       // Parse dates if provided
       if (updateData.studentDateOfBirth) {
-        updateData.studentDateOfBirth = this.parseDate(updateData.studentDateOfBirth);
+        updateData.studentDateOfBirth = this.parseDate(
+          updateData.studentDateOfBirth,
+        );
       }
       if (updateData.admissionDate) {
         updateData.admissionDate = this.parseDate(updateData.admissionDate);
@@ -252,26 +282,37 @@ export class AdmissionService {
             batch: new Types.ObjectId(),
             batchName: batch.batchName || batch.batch_name || '',
             batchId: Number(batch.batchId || batch.batch_id) || 0,
-            subjects: Array.isArray(batch.subjects) ? batch.subjects.map((subject: any) => ({
-              subjectName: subject.subjectName || subject.subject_name || '',
-              subjectId: Number(subject.subjectId || subject.subject_id) || 0,
-            })) : [],
-            admissionFee: Number(batch.admissionFee || batch.admission_fee) || 0,
+            subjects: Array.isArray(batch.subjects)
+              ? batch.subjects.map((subject: any) => ({
+                  subjectName:
+                    subject.subjectName || subject.subject_name || '',
+                  subjectId:
+                    Number(subject.subjectId || subject.subject_id) || 0,
+                }))
+              : [],
+            admissionFee:
+              Number(batch.admissionFee || batch.admission_fee) || 0,
             tuitionFee: Number(batch.tuitionFee || batch.tution_fee) || 0,
             courseFee: Number(batch.courseFee || batch.course_fee) || 0,
           })) as AdmissionBatch[];
         }
-        
+
         delete updateData.batch_with_subjects;
       }
 
       // Handle status changes
-      if (updateData.status === AdmissionStatus.COMPLETED && admission.status !== AdmissionStatus.COMPLETED) {
+      if (
+        updateData.status === AdmissionStatus.COMPLETED &&
+        admission.status !== AdmissionStatus.COMPLETED
+      ) {
         updateData.completedAt = new Date();
         updateData.isCompleted = true;
       }
 
-      if (updateData.status === AdmissionStatus.APPROVED && admission.status !== AdmissionStatus.APPROVED) {
+      if (
+        updateData.status === AdmissionStatus.APPROVED &&
+        admission.status !== AdmissionStatus.APPROVED
+      ) {
         updateData.approvedAt = new Date();
         if (userId) {
           updateData.approvedBy = new Types.ObjectId(userId);
@@ -279,10 +320,14 @@ export class AdmissionService {
       }
 
       // Update numeric fields
-      if (updateData.courseFee !== undefined) updateData.courseFee = Number(updateData.courseFee);
-      if (updateData.admissionFee !== undefined) updateData.admissionFee = Number(updateData.admissionFee);
-      if (updateData.tuitionFee !== undefined) updateData.tuitionFee = Number(updateData.tuitionFee);
-      if (updateData.paidAmount !== undefined) updateData.paidAmount = Number(updateData.paidAmount);
+      if (updateData.courseFee !== undefined)
+        updateData.courseFee = Number(updateData.courseFee);
+      if (updateData.admissionFee !== undefined)
+        updateData.admissionFee = Number(updateData.admissionFee);
+      if (updateData.tuitionFee !== undefined)
+        updateData.tuitionFee = Number(updateData.tuitionFee);
+      if (updateData.paidAmount !== undefined)
+        updateData.paidAmount = Number(updateData.paidAmount);
 
       // Update admission
       Object.assign(admission, updateData);
@@ -292,7 +337,7 @@ export class AdmissionService {
       await admission.populate([
         { path: 'createdBy', select: 'email username role' },
         { path: 'updatedBy', select: 'email username role' },
-        { path: 'approvedBy', select: 'email username role' }
+        { path: 'approvedBy', select: 'email username role' },
       ]);
 
       return admission;
@@ -305,7 +350,9 @@ export class AdmissionService {
   }
 
   // Find admission by registration ID
-  async findByRegistrationId(registrationId: string): Promise<AdmissionDocument> {
+  async findByRegistrationId(
+    registrationId: string,
+  ): Promise<AdmissionDocument> {
     if (!registrationId || registrationId.trim().length === 0) {
       throw new BadRequestException('Registration ID is required');
     }
@@ -315,11 +362,13 @@ export class AdmissionService {
       .populate('createdBy', 'email username role')
       .populate('updatedBy', 'email username role')
       .populate('approvedBy', 'email username role');
-    
+
     if (!admission) {
-      throw new NotFoundException(`Admission with registration ID ${registrationId} not found`);
+      throw new NotFoundException(
+        `Admission with registration ID ${registrationId} not found`,
+      );
     }
-    
+
     return admission;
   }
 
@@ -337,11 +386,24 @@ export class AdmissionService {
     pagination: {
       page?: number;
       limit?: number;
-    } = {}
-  ): Promise<{ admissions: AdmissionDocument[]; total: number; page: number; limit: number }> {
-    const { status, isCompleted, admissionType, startDate, endDate, search, createdBy } = filters;
+    } = {},
+  ): Promise<{
+    admissions: AdmissionDocument[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
+    const {
+      status,
+      isCompleted,
+      admissionType,
+      startDate,
+      endDate,
+      search,
+      createdBy,
+    } = filters;
     const { page = 1, limit = 10 } = pagination;
-    
+
     const query: any = {};
 
     if (status) {
@@ -396,14 +458,14 @@ export class AdmissionService {
         .skip(skip)
         .limit(limit)
         .exec(),
-      this.admissionModel.countDocuments(query).exec()
+      this.admissionModel.countDocuments(query).exec(),
     ]);
 
     return {
       admissions,
       total,
       page,
-      limit
+      limit,
     };
   }
 
@@ -413,12 +475,14 @@ export class AdmissionService {
       throw new BadRequestException('Registration ID is required');
     }
 
-    const result = await this.admissionModel.deleteOne({ 
-      registrationId: registrationId.trim() 
+    const result = await this.admissionModel.deleteOne({
+      registrationId: registrationId.trim(),
     });
-    
+
     if (result.deletedCount === 0) {
-      throw new NotFoundException(`Admission with registration ID ${registrationId} not found`);
+      throw new NotFoundException(
+        `Admission with registration ID ${registrationId} not found`,
+      );
     }
   }
 
@@ -439,29 +503,41 @@ export class AdmissionService {
       thisMonthAdmissions,
     ] = await Promise.all([
       this.admissionModel.countDocuments(query),
-      this.admissionModel.countDocuments({ ...query, status: AdmissionStatus.PENDING }),
-      this.admissionModel.countDocuments({ ...query, status: AdmissionStatus.COMPLETED }),
-      this.admissionModel.countDocuments({ ...query, status: AdmissionStatus.APPROVED }),
-      this.admissionModel.countDocuments({ ...query, status: AdmissionStatus.REJECTED }),
+      this.admissionModel.countDocuments({
+        ...query,
+        status: AdmissionStatus.PENDING,
+      }),
+      this.admissionModel.countDocuments({
+        ...query,
+        status: AdmissionStatus.COMPLETED,
+      }),
+      this.admissionModel.countDocuments({
+        ...query,
+        status: AdmissionStatus.APPROVED,
+      }),
+      this.admissionModel.countDocuments({
+        ...query,
+        status: AdmissionStatus.REJECTED,
+      }),
       this.admissionModel.countDocuments({
         ...query,
         createdAt: {
           $gte: new Date(new Date().setHours(0, 0, 0, 0)),
-          $lt: new Date(new Date().setHours(23, 59, 59, 999))
-        }
+          $lt: new Date(new Date().setHours(23, 59, 59, 999)),
+        },
       }),
       this.admissionModel.countDocuments({
         ...query,
         createdAt: {
           $gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-          $lt: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)
-        }
+          $lt: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0),
+        },
       }),
     ]);
 
     const totalRevenue = await this.admissionModel.aggregate([
       { $match: query },
-      { $group: { _id: null, total: { $sum: '$paidAmount' } } }
+      { $group: { _id: null, total: { $sum: '$paidAmount' } } },
     ]);
 
     return {
@@ -484,7 +560,7 @@ export class AdmissionService {
 
     const admissions = await this.admissionModel
       .find({
-        'batches.batchId': batchId
+        'batches.batchId': batchId,
       })
       .populate('createdBy', 'email username role')
       .populate('updatedBy', 'email username role')
@@ -499,7 +575,7 @@ export class AdmissionService {
     if (userId && Types.ObjectId.isValid(userId)) {
       query.createdBy = new Types.ObjectId(userId);
     }
-    
+
     return this.admissionModel.countDocuments(query).exec();
   }
 
@@ -510,7 +586,7 @@ export class AdmissionService {
     }
 
     const query: any = { createdBy: new Types.ObjectId(userId) };
-    
+
     if (filters?.status) {
       query.status = filters.status;
     }
@@ -538,7 +614,7 @@ export class AdmissionService {
         .skip(skip)
         .limit(limit)
         .exec(),
-      this.admissionModel.countDocuments(query).exec()
+      this.admissionModel.countDocuments(query).exec(),
     ]);
 
     return {

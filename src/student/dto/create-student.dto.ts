@@ -1,6 +1,14 @@
-import { 
-  IsString, IsEnum, IsDate, IsNumber, IsOptional, 
-  Min, Matches, IsBoolean, IsMongoId, IsNotEmpty 
+import {
+  IsString,
+  IsEnum,
+  IsDate,
+  IsNumber,
+  IsOptional,
+  Min,
+  Matches,
+  IsBoolean,
+  IsMongoId,
+  IsNotEmpty,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { Gender, Religion, AdmissionType } from '../schemas/student.schema';

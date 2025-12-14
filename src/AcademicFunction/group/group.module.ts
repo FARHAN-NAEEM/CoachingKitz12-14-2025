@@ -4,12 +4,12 @@ import { GroupController } from './group.controller';
 import { GroupService } from './group.service';
 import { Group, GroupSchema } from './group.schema';
 
-
-
 @Module({
-imports: [MongooseModule.forFeature([{ name: Group.name, schema: GroupSchema }])],
-controllers: [GroupController],
-providers: [GroupService],
-exports: [GroupService],
+  imports: [
+    MongooseModule.forFeature([{ name: Group.name, schema: GroupSchema }]),
+  ],
+  controllers: [GroupController],
+  providers: [GroupService],
+  exports: [GroupService],
 })
 export class GroupModule {}

@@ -28,66 +28,69 @@ export class AuthService {
   /**
    * Validate user credentials
    */
-/**
- * Validate user credentials
- */
-async validateUser(email: string, password: string): Promise<Omit<IUser, 'password'>> {
-  try {
-    console.log('Validating user:', email);
-    
-    // Get user document with password
-    const user = await this.usersService.findByEmail(email);
-    
-    if (!user) {
-      console.log('User not found for email:', email);
-      throw new UnauthorizedException('Invalid email or password');
-    }
+  /**
+   * Validate user credentials
+   */
+  async validateUser(
+    email: string,
+    password: string,
+  ): Promise<Omit<IUser, 'password'>> {
+    try {
+      console.log('Validating user:', email);
 
-    console.log('User found:', user.email);
-    
-    // Get the password - try multiple approaches
-    const userDoc = user as any;
-    let hashedPassword = userDoc.password;
-    
-    if (!hashedPassword && userDoc.toObject) {
-      const obj = userDoc.toObject();
-      hashedPassword = obj.password;
-    }
-    
-    console.log('Password available?', !!hashedPassword);
-    
-    if (!hashedPassword) {
-      console.error('Password not found in user document');
-      console.log('User document keys:', Object.keys(userDoc));
-      if (userDoc.toObject) {
-        console.log('toObject() keys:', Object.keys(userDoc.toObject()));
+      // Get user document with password
+      const user = await this.usersService.findByEmail(email);
+
+      if (!user) {
+        console.log('User not found for email:', email);
+        throw new UnauthorizedException('Invalid email or password');
       }
-      throw new UnauthorizedException('Invalid email or password');
+
+      console.log('User found:', user.email);
+
+      // Get the password - try multiple approaches
+      const userDoc = user as any;
+      let hashedPassword = userDoc.password;
+
+      if (!hashedPassword && userDoc.toObject) {
+        const obj = userDoc.toObject();
+        hashedPassword = obj.password;
+      }
+
+      console.log('Password available?', !!hashedPassword);
+
+      if (!hashedPassword) {
+        console.error('Password not found in user document');
+        console.log('User document keys:', Object.keys(userDoc));
+        if (userDoc.toObject) {
+          console.log('toObject() keys:', Object.keys(userDoc.toObject()));
+        }
+        throw new UnauthorizedException('Invalid email or password');
+      }
+
+      // Validate password
+      const isPasswordValid = await bcrypt.compare(password, hashedPassword);
+
+      console.log('Password validation result:', isPasswordValid);
+
+      if (!isPasswordValid) {
+        throw new UnauthorizedException('Invalid email or password');
+      }
+
+      // Convert to object and remove password
+      const result = userDoc.toObject ? userDoc.toObject() : { ...userDoc };
+      delete result.password;
+
+      console.log('User validated successfully');
+      return result;
+    } catch (error) {
+      console.error('Validate user error details:', error);
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
+      throw new InternalServerErrorException('Authentication failed');
     }
-
-    // Validate password
-    const isPasswordValid = await bcrypt.compare(password, hashedPassword);
-    
-    console.log('Password validation result:', isPasswordValid);
-
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid email or password');
-    }
-
-    // Convert to object and remove password
-    const result = userDoc.toObject ? userDoc.toObject() : { ...userDoc };
-    delete result.password;
-
-    console.log('User validated successfully');
-    return result;
-  } catch (error) {
-    console.error('Validate user error details:', error);
-    if (error instanceof UnauthorizedException) {
-      throw error;
-    }
-    throw new InternalServerErrorException('Authentication failed');
   }
-}
 
   /**
    * Login user
@@ -95,7 +98,7 @@ async validateUser(email: string, password: string): Promise<Omit<IUser, 'passwo
   async login(user: IUser): Promise<LoginResponse> {
     try {
       console.log('Logging in user:', user.email);
-      
+
       // Check for user ID - use either _id or id field
       const userId = this.getUserId(user);
       if (!userId) {
@@ -104,7 +107,7 @@ async validateUser(email: string, password: string): Promise<Omit<IUser, 'passwo
       }
 
       console.log('Creating JWT payload for user ID:', userId);
-      
+
       const payload: TokenPayload = {
         sub: userId.toString(), // convert ObjectId -> string
         email: user.email,
@@ -138,7 +141,10 @@ async validateUser(email: string, password: string): Promise<Omit<IUser, 'passwo
         role: registerDto.role || UserRole.STAFF,
       };
 
-      console.log('Creating user with DTO:', { ...createUserDto, password: '[HIDDEN]' });
+      console.log('Creating user with DTO:', {
+        ...createUserDto,
+        password: '[HIDDEN]',
+      });
 
       // Create user - pass undefined as currentUser since this is registration
       const user = await this.usersService.create(createUserDto, undefined);
@@ -153,7 +159,7 @@ async validateUser(email: string, password: string): Promise<Omit<IUser, 'passwo
       }
 
       console.log('Generating token for user ID:', userId);
-      
+
       // Generate token
       const payload: TokenPayload = {
         sub: userId.toString(),
@@ -172,12 +178,14 @@ async validateUser(email: string, password: string): Promise<Omit<IUser, 'passwo
     } catch (error) {
       console.error('Registration failed with error:', error);
       console.error('Error stack:', error.stack);
-      
+
       // Re-throw specific errors
-      if (error instanceof BadRequestException || 
-          error instanceof ConflictException || 
-          error instanceof ForbiddenException ||
-          error instanceof UnauthorizedException) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof ConflictException ||
+        error instanceof ForbiddenException ||
+        error instanceof UnauthorizedException
+      ) {
         throw error;
       }
       throw new InternalServerErrorException('Registration failed');
@@ -190,7 +198,7 @@ async validateUser(email: string, password: string): Promise<Omit<IUser, 'passwo
   async validateToken(token: string): Promise<IUser> {
     try {
       console.log('Validating JWT token...');
-      
+
       // type the verified payload
       const decoded = this.jwtService.verify<TokenPayload>(token);
       if (!decoded?.sub) {
@@ -198,12 +206,12 @@ async validateUser(email: string, password: string): Promise<Omit<IUser, 'passwo
       }
 
       console.log('Token decoded, user ID:', decoded.sub);
-      
+
       const user = await this.usersService.findOne(decoded.sub);
       if (!user) {
         throw new UnauthorizedException('User not found');
       }
-      
+
       console.log('Token validated for user:', user.email);
       return user;
     } catch (error) {
@@ -233,7 +241,7 @@ async validateUser(email: string, password: string): Promise<Omit<IUser, 'passwo
   async refreshToken(refreshToken: string): Promise<{ accessToken: string }> {
     try {
       console.log('Refreshing token...');
-      
+
       // decode refresh token
       const decoded = this.jwtService.verify<TokenPayload>(refreshToken);
       if (!decoded?.sub) {
@@ -241,7 +249,7 @@ async validateUser(email: string, password: string): Promise<Omit<IUser, 'passwo
       }
 
       console.log('Refresh token decoded, user ID:', decoded.sub);
-      
+
       const user = await this.usersService.findOne(decoded.sub);
 
       if (!user) {
@@ -274,29 +282,33 @@ async validateUser(email: string, password: string): Promise<Omit<IUser, 'passwo
    * Helper method to get user ID from user object
    * Handles both _id (Mongoose document) and id (converted object)
    */
-private getUserId(user: IUser): string | undefined {
-  console.log('AuthService.getUserId - User object:', user);
-  console.log('AuthService.getUserId - User keys:', Object.keys(user));
-  
-  // Check for _id first (could be string or ObjectId)
-  if (user._id) {
-    console.log('AuthService.getUserId - Found _id:', user._id);
-    if (typeof user._id === 'string') {
-      return user._id;
-    } else if (user._id instanceof Types.ObjectId) {
-      return user._id.toString();
-    } else if (user._id && typeof user._id === 'object' && 'toString' in user._id) {
-      return (user._id as any).toString();
+  private getUserId(user: IUser): string | undefined {
+    console.log('AuthService.getUserId - User object:', user);
+    console.log('AuthService.getUserId - User keys:', Object.keys(user));
+
+    // Check for _id first (could be string or ObjectId)
+    if (user._id) {
+      console.log('AuthService.getUserId - Found _id:', user._id);
+      if (typeof user._id === 'string') {
+        return user._id;
+      } else if (user._id instanceof Types.ObjectId) {
+        return user._id.toString();
+      } else if (
+        user._id &&
+        typeof user._id === 'object' &&
+        'toString' in user._id
+      ) {
+        return (user._id as any).toString();
+      }
     }
+
+    // Check for id field (should already be a string after toIUser conversion)
+    if (user.id) {
+      console.log('AuthService.getUserId - Found id:', user.id);
+      return String(user.id); // Use String() to ensure it's a string
+    }
+
+    console.log('AuthService.getUserId - No ID found');
+    return undefined;
   }
-  
-  // Check for id field (should already be a string after toIUser conversion)
-  if (user.id) {
-    console.log('AuthService.getUserId - Found id:', user.id);
-    return String(user.id); // Use String() to ensure it's a string
-  }
-  
-  console.log('AuthService.getUserId - No ID found');
-  return undefined;
-}
 }

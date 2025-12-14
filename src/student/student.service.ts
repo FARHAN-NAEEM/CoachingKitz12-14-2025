@@ -1,14 +1,18 @@
-import { 
-  Injectable, 
-  NotFoundException, 
+import {
+  Injectable,
+  NotFoundException,
   BadRequestException,
   ConflictException,
   ForbiddenException,
-  InternalServerErrorException 
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { AdmissionType, Student, StudentDocument } from './schemas/student.schema';
+import {
+  AdmissionType,
+  Student,
+  StudentDocument,
+} from './schemas/student.schema';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
 import { StudentResponseDto } from './dto/student-response.dto';
@@ -21,26 +25,30 @@ export class StudentService {
 
   private mapToResponseDto(student: StudentDocument | any): StudentResponseDto {
     try {
-      const classDetails = (student as any).classDetails as any;
-      const batchDetails = (student as any).batchDetails as any;
-      const createdByUser = (student as any).createdByUser as any;
-      const updatedByUser = (student as any).updatedByUser as any;
-      const studentId = (student as any)._id;
+      const classDetails = student.classDetails;
+      const batchDetails = student.batchDetails;
+      const createdByUser = student.createdByUser;
+      const updatedByUser = student.updatedByUser;
+      const studentId = student._id;
 
       return {
         _id: studentId?.toString(),
         registrationId: student.registrationId,
-        class: classDetails ? {
-          _id: classDetails._id.toString(),
-          classname: classDetails.classname
-        } : undefined,
-        batch: batchDetails ? {
-          _id: batchDetails._id.toString(),
-          batchName: batchDetails.batchName,
-          sessionYear: batchDetails.sessionYear,
-          batchStartingDate: batchDetails.batchStartingDate,
-          batchClosingDate: batchDetails.batchClosingDate
-        } : undefined,
+        class: classDetails
+          ? {
+              _id: classDetails._id.toString(),
+              classname: classDetails.classname,
+            }
+          : undefined,
+        batch: batchDetails
+          ? {
+              _id: batchDetails._id.toString(),
+              batchName: batchDetails.batchName,
+              sessionYear: batchDetails.sessionYear,
+              batchStartingDate: batchDetails.batchStartingDate,
+              batchClosingDate: batchDetails.batchClosingDate,
+            }
+          : undefined,
         nameEnglish: student.nameEnglish,
         subunitCategory: student.subunitCategory,
         dateOfBirth: student.dateOfBirth,
@@ -68,22 +76,26 @@ export class StudentService {
         status: student.status,
         isActive: student.isActive,
         remarks: student.remarks,
-        createdBy: createdByUser ? {
-          _id: createdByUser._id.toString(),
-          email: createdByUser.email,
-          username: createdByUser.username,
-          role: createdByUser.role,
-          name: createdByUser.name
-        } : undefined,
-        updatedBy: updatedByUser ? {
-          _id: updatedByUser._id.toString(),
-          email: updatedByUser.email,
-          username: updatedByUser.username,
-          role: updatedByUser.role,
-          name: updatedByUser.name
-        } : undefined,
-        createdAt: (student as any).createdAt,
-        updatedAt: (student as any).updatedAt
+        createdBy: createdByUser
+          ? {
+              _id: createdByUser._id.toString(),
+              email: createdByUser.email,
+              username: createdByUser.username,
+              role: createdByUser.role,
+              name: createdByUser.name,
+            }
+          : undefined,
+        updatedBy: updatedByUser
+          ? {
+              _id: updatedByUser._id.toString(),
+              email: updatedByUser.email,
+              username: updatedByUser.username,
+              role: updatedByUser.role,
+              name: updatedByUser.name,
+            }
+          : undefined,
+        createdAt: student.createdAt,
+        updatedAt: student.updatedAt,
       };
     } catch (error) {
       console.error('Error mapping student to response DTO:', error, student);
@@ -91,9 +103,15 @@ export class StudentService {
     }
   }
 
-  async create(createStudentDto: CreateStudentDto, userId: string): Promise<StudentResponseDto> {
+  async create(
+    createStudentDto: CreateStudentDto,
+    userId: string,
+  ): Promise<StudentResponseDto> {
     try {
-      console.log('Creating student with registration ID:', createStudentDto.registrationId);
+      console.log(
+        'Creating student with registration ID:',
+        createStudentDto.registrationId,
+      );
 
       // Validate user ID
       if (!Types.ObjectId.isValid(userId)) {
@@ -102,24 +120,27 @@ export class StudentService {
 
       // Check if registration ID already exists
       if (createStudentDto.registrationId) {
-        const existingStudent = await this.studentModel.findOne({ 
-          registrationId: createStudentDto.registrationId 
+        const existingStudent = await this.studentModel.findOne({
+          registrationId: createStudentDto.registrationId,
         });
-        
+
         if (existingStudent) {
-          console.log('Registration ID already exists:', createStudentDto.registrationId);
+          console.log(
+            'Registration ID already exists:',
+            createStudentDto.registrationId,
+          );
           throw new ConflictException('Registration ID already exists');
         }
       }
 
       const createdStudent = new this.studentModel({
         ...createStudentDto,
-        createdBy: new Types.ObjectId(userId)
+        createdBy: new Types.ObjectId(userId),
       });
-      
+
       const savedStudent = await createdStudent.save();
       console.log('Student created successfully:', savedStudent.registrationId);
-      
+
       const populatedStudent = await this.studentModel
         .findById(savedStudent._id)
         .populate('classDetails')
@@ -130,8 +151,8 @@ export class StudentService {
           populate: [
             { path: 'classDetails' },
             { path: 'groupDetails' },
-            { path: 'subjectDetails' }
-          ]
+            { path: 'subjectDetails' },
+          ],
         })
         .exec();
 
@@ -148,8 +169,10 @@ export class StudentService {
       if (error.name === 'ValidationError') {
         throw new BadRequestException(`Validation failed: ${error.message}`);
       }
-      if (error instanceof ConflictException || 
-          error instanceof BadRequestException) {
+      if (
+        error instanceof ConflictException ||
+        error instanceof BadRequestException
+      ) {
         throw error;
       }
       throw new InternalServerErrorException('Student creation failed');
@@ -168,7 +191,7 @@ export class StudentService {
         isActive,
         gender,
         admissionType,
-        createdBy
+        createdBy,
       } = query;
 
       const filter: any = {};
@@ -178,7 +201,7 @@ export class StudentService {
           { nameEnglish: { $regex: search, $options: 'i' } },
           { registrationId: { $regex: search, $options: 'i' } },
           { fatherName: { $regex: search, $options: 'i' } },
-          { fatherMobileNumber: { $regex: search, $options: 'i' } }
+          { fatherMobileNumber: { $regex: search, $options: 'i' } },
         ];
       }
 
@@ -211,15 +234,15 @@ export class StudentService {
           populate: [
             { path: 'classDetails' },
             { path: 'groupDetails' },
-            { path: 'subjectDetails' }
-          ]
+            { path: 'subjectDetails' },
+          ],
         })
         .skip((pageNum - 1) * limitNum)
         .limit(limitNum)
         .sort({ createdAt: -1 })
         .exec();
 
-      return students.map(student => this.mapToResponseDto(student));
+      return students.map((student) => this.mapToResponseDto(student));
     } catch (error) {
       console.error('Find all students error:', error);
       throw new InternalServerErrorException('Failed to fetch students');
@@ -242,8 +265,8 @@ export class StudentService {
           populate: [
             { path: 'classDetails' },
             { path: 'groupDetails' },
-            { path: 'subjectDetails' }
-          ]
+            { path: 'subjectDetails' },
+          ],
         })
         .exec();
 
@@ -254,15 +277,19 @@ export class StudentService {
       return this.mapToResponseDto(student);
     } catch (error) {
       console.error('Find one student error:', error);
-      if (error instanceof BadRequestException || 
-          error instanceof NotFoundException) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException
+      ) {
         throw error;
       }
       throw new InternalServerErrorException('Failed to fetch student');
     }
   }
 
-  async findByRegistrationId(registrationId: string): Promise<StudentResponseDto> {
+  async findByRegistrationId(
+    registrationId: string,
+  ): Promise<StudentResponseDto> {
     try {
       if (!registrationId || registrationId.trim().length === 0) {
         throw new BadRequestException('Registration ID is required');
@@ -278,27 +305,37 @@ export class StudentService {
           populate: [
             { path: 'classDetails' },
             { path: 'groupDetails' },
-            { path: 'subjectDetails' }
-          ]
+            { path: 'subjectDetails' },
+          ],
         })
         .exec();
 
       if (!student) {
-        throw new NotFoundException(`Student with registration ID ${registrationId} not found`);
+        throw new NotFoundException(
+          `Student with registration ID ${registrationId} not found`,
+        );
       }
 
       return this.mapToResponseDto(student);
     } catch (error) {
       console.error('Find by registration ID error:', error);
-      if (error instanceof BadRequestException || 
-          error instanceof NotFoundException) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException
+      ) {
         throw error;
       }
-      throw new InternalServerErrorException('Failed to fetch student by registration ID');
+      throw new InternalServerErrorException(
+        'Failed to fetch student by registration ID',
+      );
     }
   }
 
-  async update(id: string, updateStudentDto: UpdateStudentDto, userId?: string): Promise<StudentResponseDto> {
+  async update(
+    id: string,
+    updateStudentDto: UpdateStudentDto,
+    userId?: string,
+  ): Promise<StudentResponseDto> {
     try {
       if (!Types.ObjectId.isValid(id)) {
         throw new BadRequestException('Invalid student ID');
@@ -306,18 +343,18 @@ export class StudentService {
 
       // Check for duplicate registration ID if updating
       if (updateStudentDto.registrationId) {
-        const existingStudent = await this.studentModel.findOne({ 
+        const existingStudent = await this.studentModel.findOne({
           registrationId: updateStudentDto.registrationId,
-          _id: { $ne: new Types.ObjectId(id) }
+          _id: { $ne: new Types.ObjectId(id) },
         });
-        
+
         if (existingStudent) {
           throw new ConflictException('Registration ID already exists');
         }
       }
 
       const updateData: any = { ...updateStudentDto };
-      
+
       // Add updatedBy if userId is provided
       if (userId) {
         if (!Types.ObjectId.isValid(userId)) {
@@ -336,8 +373,8 @@ export class StudentService {
           populate: [
             { path: 'classDetails' },
             { path: 'groupDetails' },
-            { path: 'subjectDetails' }
-          ]
+            { path: 'subjectDetails' },
+          ],
         })
         .exec();
 
@@ -351,9 +388,11 @@ export class StudentService {
       if (error.code === 11000) {
         throw new ConflictException('Registration ID already exists');
       }
-      if (error instanceof BadRequestException || 
-          error instanceof NotFoundException ||
-          error instanceof ConflictException) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException ||
+        error instanceof ConflictException
+      ) {
         throw error;
       }
       throw new InternalServerErrorException('Failed to update student');
@@ -372,22 +411,29 @@ export class StudentService {
       }
     } catch (error) {
       console.error('Delete student error:', error);
-      if (error instanceof BadRequestException || 
-          error instanceof NotFoundException) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException
+      ) {
         throw error;
       }
       throw new InternalServerErrorException('Failed to delete student');
     }
   }
 
-  async updateStatus(id: string, status: string, isActive: boolean, userId?: string): Promise<StudentResponseDto> {
+  async updateStatus(
+    id: string,
+    status: string,
+    isActive: boolean,
+    userId?: string,
+  ): Promise<StudentResponseDto> {
     try {
       if (!Types.ObjectId.isValid(id)) {
         throw new BadRequestException('Invalid student ID');
       }
 
       const updateData: any = { status, isActive };
-      
+
       // Add updatedBy if userId is provided
       if (userId) {
         if (!Types.ObjectId.isValid(userId)) {
@@ -397,11 +443,7 @@ export class StudentService {
       }
 
       const student = await this.studentModel
-        .findByIdAndUpdate(
-          id,
-          updateData,
-          { new: true }
-        )
+        .findByIdAndUpdate(id, updateData, { new: true })
         .populate('classDetails')
         .populate('createdByUser', 'email username role name')
         .populate('updatedByUser', 'email username role name')
@@ -410,8 +452,8 @@ export class StudentService {
           populate: [
             { path: 'classDetails' },
             { path: 'groupDetails' },
-            { path: 'subjectDetails' }
-          ]
+            { path: 'subjectDetails' },
+          ],
         })
         .exec();
 
@@ -422,15 +464,21 @@ export class StudentService {
       return this.mapToResponseDto(student);
     } catch (error) {
       console.error('Update student status error:', error);
-      if (error instanceof BadRequestException || 
-          error instanceof NotFoundException) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException
+      ) {
         throw error;
       }
       throw new InternalServerErrorException('Failed to update student status');
     }
   }
 
-  async makePayment(id: string, amount: number, userId?: string): Promise<StudentResponseDto> {
+  async makePayment(
+    id: string,
+    amount: number,
+    userId?: string,
+  ): Promise<StudentResponseDto> {
     try {
       if (!Types.ObjectId.isValid(id)) {
         throw new BadRequestException('Invalid student ID');
@@ -441,20 +489,22 @@ export class StudentService {
       }
 
       const student = await this.studentModel.findById(id);
-      
+
       if (!student) {
         throw new NotFoundException(`Student with ID ${id} not found`);
       }
 
       const newPaidAmount = (student.paidAmount || 0) + amount;
-      
+
       if (newPaidAmount > (student.totalAmount || 0)) {
-        throw new BadRequestException('Payment amount exceeds total amount due');
+        throw new BadRequestException(
+          'Payment amount exceeds total amount due',
+        );
       }
 
       student.paidAmount = newPaidAmount;
       student.dueAmount = (student.totalAmount || 0) - newPaidAmount;
-      
+
       // Add updatedBy if userId is provided
       if (userId) {
         if (!Types.ObjectId.isValid(userId)) {
@@ -462,7 +512,7 @@ export class StudentService {
         }
         student.updatedBy = new Types.ObjectId(userId);
       }
-      
+
       if (student.admissionType === AdmissionType.MONTHLY) {
         const nextDate = new Date();
         nextDate.setMonth(nextDate.getMonth() + 1);
@@ -470,7 +520,7 @@ export class StudentService {
       }
 
       const updatedStudent = await student.save();
-      
+
       const populatedStudent = await this.studentModel
         .findById(updatedStudent._id)
         .populate('classDetails')
@@ -481,8 +531,8 @@ export class StudentService {
           populate: [
             { path: 'classDetails' },
             { path: 'groupDetails' },
-            { path: 'subjectDetails' }
-          ]
+            { path: 'subjectDetails' },
+          ],
         })
         .exec();
 
@@ -493,8 +543,10 @@ export class StudentService {
       return this.mapToResponseDto(populatedStudent);
     } catch (error) {
       console.error('Make payment error:', error);
-      if (error instanceof BadRequestException || 
-          error instanceof NotFoundException) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException
+      ) {
         throw error;
       }
       throw new InternalServerErrorException('Failed to process payment');
@@ -508,31 +560,44 @@ export class StudentService {
         query.createdBy = new Types.ObjectId(userId);
       }
 
-      const [totalStudents, activeStudents, totalDue, duePayments, monthlyStudents] = await Promise.all([
+      const [
+        totalStudents,
+        activeStudents,
+        totalDue,
+        duePayments,
+        monthlyStudents,
+      ] = await Promise.all([
         this.studentModel.countDocuments(query),
         this.studentModel.countDocuments({ ...query, isActive: true }),
         this.studentModel.aggregate([
           { $match: query },
-          { $group: { _id: null, total: { $sum: '$dueAmount' } } }
+          { $group: { _id: null, total: { $sum: '$dueAmount' } } },
         ]),
         this.studentModel.countDocuments({
           ...query,
           dueAmount: { $gt: 0 },
-          isActive: true
+          isActive: true,
         }),
         this.studentModel.countDocuments({
           ...query,
           admissionType: AdmissionType.MONTHLY,
-          isActive: true
+          isActive: true,
         }),
       ]);
 
       const classDistribution = await this.studentModel.aggregate([
         { $match: query },
         { $group: { _id: '$class', count: { $sum: 1 } } },
-        { $lookup: { from: 'classes', localField: '_id', foreignField: '_id', as: 'class' } },
+        {
+          $lookup: {
+            from: 'classes',
+            localField: '_id',
+            foreignField: '_id',
+            as: 'class',
+          },
+        },
         { $unwind: '$class' },
-        { $project: { className: '$class.classname', count: 1 } }
+        { $project: { className: '$class.classname', count: 1 } },
       ]);
 
       return {
@@ -542,11 +607,13 @@ export class StudentService {
         totalDueAmount: totalDue[0]?.total || 0,
         duePayments,
         monthlyStudents,
-        classDistribution
+        classDistribution,
       };
     } catch (error) {
       console.error('Get statistics error:', error);
-      throw new InternalServerErrorException('Failed to get student statistics');
+      throw new InternalServerErrorException(
+        'Failed to get student statistics',
+      );
     }
   }
 
@@ -557,7 +624,7 @@ export class StudentService {
       }
 
       const query: any = { createdBy: new Types.ObjectId(userId) };
-      
+
       if (filters?.status) {
         query.status = filters.status;
       }
@@ -569,7 +636,7 @@ export class StudentService {
           { nameEnglish: { $regex: filters.search, $options: 'i' } },
           { registrationId: { $regex: filters.search, $options: 'i' } },
           { fatherName: { $regex: filters.search, $options: 'i' } },
-          { fatherMobileNumber: { $regex: filters.search, $options: 'i' } }
+          { fatherMobileNumber: { $regex: filters.search, $options: 'i' } },
         ];
       }
       if (filters?.classId && Types.ObjectId.isValid(filters.classId)) {
@@ -593,18 +660,18 @@ export class StudentService {
             populate: [
               { path: 'classDetails' },
               { path: 'groupDetails' },
-              { path: 'subjectDetails' }
-            ]
+              { path: 'subjectDetails' },
+            ],
           })
           .sort({ createdAt: -1 })
           .skip(skip)
           .limit(limit)
           .exec(),
-        this.studentModel.countDocuments(query).exec()
+        this.studentModel.countDocuments(query).exec(),
       ]);
 
       return {
-        students: students.map(student => this.mapToResponseDto(student)),
+        students: students.map((student) => this.mapToResponseDto(student)),
         total,
         page: Number(page),
         limit: Number(limit),
@@ -621,10 +688,12 @@ export class StudentService {
       if (!Types.ObjectId.isValid(userId)) {
         throw new BadRequestException('Invalid user ID');
       }
-      
-      return this.studentModel.countDocuments({ 
-        createdBy: new Types.ObjectId(userId) 
-      }).exec();
+
+      return this.studentModel
+        .countDocuments({
+          createdBy: new Types.ObjectId(userId),
+        })
+        .exec();
     } catch (error) {
       console.error('Count students by user error:', error);
       throw new InternalServerErrorException('Failed to count user students');
@@ -636,14 +705,18 @@ export class StudentService {
       if (!Types.ObjectId.isValid(userId)) {
         throw new BadRequestException('Invalid user ID');
       }
-      
-      return this.studentModel.countDocuments({ 
-        createdBy: new Types.ObjectId(userId),
-        isActive: true 
-      }).exec();
+
+      return this.studentModel
+        .countDocuments({
+          createdBy: new Types.ObjectId(userId),
+          isActive: true,
+        })
+        .exec();
     } catch (error) {
       console.error('Count active students by user error:', error);
-      throw new InternalServerErrorException('Failed to count active user students');
+      throw new InternalServerErrorException(
+        'Failed to count active user students',
+      );
     }
   }
 }

@@ -1,14 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { 
-  IsEmail, 
-  IsNotEmpty, 
-  IsString, 
-  MinLength, 
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  MinLength,
   IsOptional,
   IsEnum,
   IsNumber,
   Min,
-  IsDateString
+  IsDateString,
 } from 'class-validator';
 import { UserRole } from '../../shared/interfaces/user.interface';
 

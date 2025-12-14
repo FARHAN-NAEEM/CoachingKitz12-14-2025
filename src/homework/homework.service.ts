@@ -17,7 +17,10 @@ export class HomeworkService {
     @InjectModel(Homework.name) private homeworkModel: Model<HomeworkDocument>,
   ) {}
 
-  async create(createHomeworkDto: CreateHomeworkDto, userId: string): Promise<Homework> {
+  async create(
+    createHomeworkDto: CreateHomeworkDto,
+    userId: string,
+  ): Promise<Homework> {
     try {
       // Validate user ID
       if (!Types.ObjectId.isValid(userId)) {
@@ -55,7 +58,10 @@ export class HomeworkService {
 
       return await homework.save();
     } catch (error) {
-      if (error instanceof ConflictException || error instanceof BadRequestException) {
+      if (
+        error instanceof ConflictException ||
+        error instanceof BadRequestException
+      ) {
         throw error;
       }
       if (error.code === 11000) {
@@ -112,7 +118,7 @@ export class HomeworkService {
       const dateObj = new Date(date);
       const nextDay = new Date(date);
       nextDay.setDate(nextDay.getDate() + 1);
-      
+
       filter.homeworkDate = {
         $gte: dateObj,
         $lt: nextDay,
@@ -182,7 +188,11 @@ export class HomeworkService {
     return homework;
   }
 
-  async update(id: string, updateHomeworkDto: UpdateHomeworkDto, userId?: string): Promise<Homework> {
+  async update(
+    id: string,
+    updateHomeworkDto: UpdateHomeworkDto,
+    userId?: string,
+  ): Promise<Homework> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('Invalid homework ID');
     }
@@ -200,7 +210,7 @@ export class HomeworkService {
         homeworkName: updateHomeworkDto.homeworkName,
         class: updateHomeworkDto.class || existingHomework.class,
         subject: updateHomeworkDto.subject || existingHomework.subject,
-        homeworkDate: updateHomeworkDto.homeworkDate 
+        homeworkDate: updateHomeworkDto.homeworkDate
           ? new Date(updateHomeworkDto.homeworkDate)
           : existingHomework.homeworkDate,
       });
@@ -289,7 +299,7 @@ export class HomeworkService {
     // Toggle active status
     homework.isActive = !homework.isActive;
     homework.updatedBy = new Types.ObjectId(userId);
-    
+
     await homework.save();
 
     // Populate before returning
@@ -311,18 +321,14 @@ export class HomeworkService {
     completedHomework: number;
   }> {
     const today = new Date();
-    
-    const [
-      totalHomework,
-      activeHomework,
-      upcomingHomework,
-      completedHomework,
-    ] = await Promise.all([
-      this.homeworkModel.countDocuments(),
-      this.homeworkModel.countDocuments({ isActive: true }),
-      this.homeworkModel.countDocuments({ homeworkDate: { $gt: today } }),
-      this.homeworkModel.countDocuments({ homeworkDate: { $lt: today } }),
-    ]);
+
+    const [totalHomework, activeHomework, upcomingHomework, completedHomework] =
+      await Promise.all([
+        this.homeworkModel.countDocuments(),
+        this.homeworkModel.countDocuments({ isActive: true }),
+        this.homeworkModel.countDocuments({ homeworkDate: { $gt: today } }),
+        this.homeworkModel.countDocuments({ homeworkDate: { $lt: today } }),
+      ]);
 
     return {
       totalHomework,
@@ -332,7 +338,10 @@ export class HomeworkService {
     };
   }
 
-  async getHomeworkByDateRange(startDate: Date, endDate: Date): Promise<Homework[]> {
+  async getHomeworkByDateRange(
+    startDate: Date,
+    endDate: Date,
+  ): Promise<Homework[]> {
     return await this.homeworkModel
       .find({
         homeworkDate: { $gte: startDate, $lte: endDate },

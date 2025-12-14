@@ -8,18 +8,18 @@ export class Class {
   @Prop({ required: true, unique: true })
   classname: string;
 
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'User', 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'User',
     required: true,
     // Remove default: null since it's required
   })
   createdBy: Types.ObjectId;
 
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'User', 
-    default: null 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'User',
+    default: null,
   })
   updatedBy: Types.ObjectId | null;
 

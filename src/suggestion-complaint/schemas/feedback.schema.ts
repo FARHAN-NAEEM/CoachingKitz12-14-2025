@@ -5,13 +5,17 @@ import { FeedbackStatus } from '../enums/feedback-status.enum';
 
 export type FeedbackDocument = Feedback & Document;
 
-@Schema({ timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } })
+@Schema({
+  timestamps: true,
+  toJSON: { virtuals: true },
+  toObject: { virtuals: true },
+})
 export class Feedback {
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'User', 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'User',
     required: false,
-    index: true 
+    index: true,
   })
   user?: Types.ObjectId;
 
@@ -33,40 +37,42 @@ export class Feedback {
   @Prop({ required: true })
   message: string;
 
-  @Prop({ 
-    type: String, 
-    enum: Object.values(FeedbackStatus), 
-    default: FeedbackStatus.PENDING, 
-    index: true 
+  @Prop({
+    type: String,
+    enum: Object.values(FeedbackStatus),
+    default: FeedbackStatus.PENDING,
+    index: true,
   })
   status: FeedbackStatus;
 
   @Prop({ default: true })
   isActive: boolean;
 
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'User', 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'User',
     required: true,
-    index: true 
+    index: true,
   })
   createdBy: Types.ObjectId;
 
-  @Prop({ 
-    type: Types.ObjectId, 
-    ref: 'User', 
-    default: null 
+  @Prop({
+    type: Types.ObjectId,
+    ref: 'User',
+    default: null,
   })
   updatedBy?: Types.ObjectId | null;
 
   // admin replies array
-  @Prop({ 
-    type: [{ 
-      authorId: { type: Types.ObjectId, ref: 'User' },
-      authorName: String, 
-      message: String, 
-      createdAt: Date 
-    }] 
+  @Prop({
+    type: [
+      {
+        authorId: { type: Types.ObjectId, ref: 'User' },
+        authorName: String,
+        message: String,
+        createdAt: Date,
+      },
+    ],
   })
   reply?: Array<{
     authorId?: Types.ObjectId;

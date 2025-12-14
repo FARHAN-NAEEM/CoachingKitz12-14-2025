@@ -7,12 +7,10 @@ import { Student, StudentSchema } from './schemas/student.schema';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([
-      { name: Student.name, schema: StudentSchema }
-    ])
+    MongooseModule.forFeature([{ name: Student.name, schema: StudentSchema }]),
   ],
   controllers: [StudentController],
   providers: [StudentService],
-  exports: [StudentService]
+  exports: [StudentService],
 })
 export class StudentModule {}
